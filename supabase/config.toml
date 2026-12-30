@@ -1,0 +1,7 @@
+project_id = "tgtersyncqwmpkkdblkj"
+
+[functions.pedido]
+verify_jwt = false
+
+[functions.cliente]
+verify_jwt = false
