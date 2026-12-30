@@ -1,0 +1,546 @@
+/* ==========================================================================
+   Se Vira — Loja: WhatsApp, pedidos, personalização (teaser) e modal do produto
+   ========================================================================== */
+
+/* ---------- Botões e links de WhatsApp ---------- */
+
+.btn--whatsapp {
+  background: var(--whatsapp);
+  color: var(--whatsapp-ink);
+  box-shadow: 0 14px 30px -16px rgba(37, 211, 102, 0.75);
+  font-weight: 800;
+}
+
+.btn--whatsapp:hover {
+  background: #2ee077;
+  box-shadow: 0 18px 36px -16px rgba(37, 211, 102, 0.85);
+}
+
+.btn--whatsapp:focus-visible {
+  outline-color: var(--whatsapp-ink);
+}
+
+.btn--whatsapp svg {
+  width: 19px;
+  height: 19px;
+}
+
+.btn--whatsapp:hover svg {
+  transform: scale(1.08);
+}
+
+.btn--block {
+  width: 100%;
+}
+
+.site-header__cta {
+  white-space: nowrap;
+}
+
+.site-header__cta svg {
+  width: 17px;
+  height: 17px;
+}
+
+.mobile-menu__cta svg {
+  width: 20px;
+  height: 20px;
+}
+
+.footer__wa {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  margin-top: 14px;
+  color: #ffffff;
+  font-size: 0.86rem;
+  font-weight: 800;
+  text-decoration: none;
+  transition: color var(--dur-fast) var(--ease);
+}
+
+.footer__wa:hover {
+  color: var(--accent);
+}
+
+.footer__wa svg {
+  width: 18px;
+  height: 18px;
+  color: var(--whatsapp);
+}
+
+/* ---------- Botão flutuante de WhatsApp ---------- */
+
+.whatsapp-float {
+  position: fixed;
+  left: max(20px, env(safe-area-inset-left));
+  bottom: calc(22px + env(safe-area-inset-bottom));
+  z-index: 90;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: var(--whatsapp);
+  color: #ffffff;
+  box-shadow: 0 14px 32px -12px rgba(37, 211, 102, 0.78), 0 8px 18px rgba(0, 0, 0, 0.18);
+  transition: transform var(--dur-fast) var(--ease), box-shadow var(--dur-fast) var(--ease), opacity var(--dur) var(--ease);
+}
+
+.whatsapp-float svg {
+  width: 30px;
+  height: 30px;
+}
+
+.whatsapp-float:hover {
+  transform: translateY(-3px) scale(1.04);
+  box-shadow: 0 18px 36px -10px rgba(37, 211, 102, 0.85), 0 10px 22px rgba(0, 0, 0, 0.22);
+}
+
+.whatsapp-float:focus-visible {
+  outline: 3px solid #ffffff;
+  outline-offset: 3px;
+}
+
+.whatsapp-float::after {
+  content: "";
+  position: absolute;
+  inset: -4px;
+  border: 2px solid rgba(37, 211, 102, 0.55);
+  border-radius: inherit;
+  animation: sv-wa-pulse 2.8s var(--ease) infinite;
+  pointer-events: none;
+}
+
+@keyframes sv-wa-pulse {
+  0% {
+    opacity: 0.7;
+    transform: scale(0.92);
+  }
+  70% {
+    opacity: 0;
+    transform: scale(1.3);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.3);
+  }
+}
+
+html.modal-open .whatsapp-float,
+html.menu-open .whatsapp-float {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: scale(0.85);
+}
+
+body[data-page="personalize"] .whatsapp-float {
+  display: none;
+}
+
+/* ---------- Cores da camiseta (modal e personalizar) ---------- */
+
+.color-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+}
+
+.color-option {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 44px;
+  padding: 7px 15px 7px 9px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-pill);
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 0.86rem;
+  font-weight: 800;
+  line-height: 1;
+  cursor: pointer;
+  transition: border-color var(--dur-fast) var(--ease), background-color var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease), transform var(--dur-fast) var(--ease);
+}
+
+.color-option:hover {
+  border-color: var(--ink);
+  transform: translateY(-1px);
+}
+
+.color-option__swatch {
+  flex: none;
+  width: 26px;
+  height: 26px;
+  border: 1px solid rgba(9, 9, 9, 0.2);
+  border-radius: 50%;
+  background: var(--swatch, #ffffff);
+  box-shadow: inset 0 2px 5px rgba(255, 255, 255, 0.2), inset 0 -2px 5px rgba(0, 0, 0, 0.14);
+  transition: box-shadow var(--dur-fast) var(--ease);
+}
+
+.color-option:has(input:checked) {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: #ffffff;
+}
+
+.color-option:has(input:checked) .color-option__swatch {
+  box-shadow: 0 0 0 2px var(--ink), 0 0 0 4px #ffffff;
+}
+
+.color-option:has(input:focus-visible) {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* ---------- Modal do produto (imagem em destaque) ---------- */
+
+.stamp-dialog {
+  width: min(1140px, calc(100vw - 32px));
+  max-height: min(94dvh, 920px);
+}
+
+.stamp-dialog__panel {
+  grid-template-columns: minmax(0, 1.46fr) minmax(0, 0.86fr);
+  max-height: min(94dvh, 920px);
+}
+
+.stamp-dialog__media {
+  justify-content: center;
+  padding: 18px;
+  background: radial-gradient(95% 70% at 50% 8%, #202020 0%, #0c0c0c 72%);
+}
+
+.stamp-dialog__media .gallery__stage {
+  height: clamp(320px, 69dvh, 680px);
+  background: #111111;
+}
+
+.stamp-dialog__info {
+  gap: 12px;
+  padding: clamp(24px, 3vw, 36px);
+}
+
+.stamp-dialog__topline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+
+.stamp-dialog__meta {
+  color: var(--muted);
+  font-size: 0.76rem;
+  font-weight: 600;
+  line-height: 1.4;
+  font-variant-numeric: tabular-nums;
+}
+
+.stamp-dialog__meta strong {
+  color: var(--ink);
+  font-weight: 800;
+}
+
+.stamp-dialog__title {
+  margin-top: 2px;
+  font-size: clamp(1.7rem, 2.8vw, 2.45rem);
+}
+
+.stamp-dialog__lead {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.92rem;
+  line-height: 1.5;
+}
+
+.order-colors {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  margin-top: 4px;
+}
+
+.order-colors__label {
+  color: var(--muted);
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.stamp-dialog__actions {
+  gap: 8px;
+  margin-top: 4px;
+  padding-top: 0;
+}
+
+.stamp-dialog__actions .btn--lg {
+  min-height: 50px;
+  padding: 12px 20px;
+  font-size: 0.94rem;
+}
+
+.stamp-dialog__note {
+  margin: 0;
+  font-size: 0.78rem;
+  line-height: 1.5;
+}
+
+.stamp-dialog__utils {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-top: 2px;
+}
+
+.icon-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 38px;
+  padding: 7px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-pill);
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 0.78rem;
+  font-weight: 700;
+  line-height: 1;
+  text-decoration: none;
+  cursor: pointer;
+  transition: border-color var(--dur-fast) var(--ease), background-color var(--dur-fast) var(--ease);
+}
+
+.icon-link svg {
+  width: 15px;
+  height: 15px;
+}
+
+.icon-link:hover {
+  border-color: var(--ink);
+  background: var(--surface);
+}
+
+.icon-link:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.stamp-dialog__nav {
+  margin-top: 2px;
+}
+
+.stamp-dialog__nav-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-weight: 800;
+  cursor: pointer;
+  transition: background-color var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease);
+}
+
+.stamp-dialog__nav-btn:hover {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: #ffffff;
+}
+
+.stamp-dialog__nav-btn[disabled] {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* ---------- Home: teaser de personalização ---------- */
+
+.customize-teaser {
+  position: relative;
+  overflow: hidden;
+}
+
+.customize-teaser::before {
+  content: "";
+  position: absolute;
+  top: -180px;
+  right: -120px;
+  width: 520px;
+  height: 520px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 106, 0, 0.18), transparent 68%);
+  pointer-events: none;
+}
+
+.customize-teaser__grid {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 0.95fr);
+  align-items: center;
+  gap: clamp(32px, 6vw, 80px);
+}
+
+.customize-teaser__copy {
+  max-width: 560px;
+}
+
+.customize-teaser__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px 18px;
+  margin-top: 24px;
+}
+
+.customize-teaser__note {
+  color: var(--muted-dark);
+  font-size: 0.82rem;
+  line-height: 1.4;
+}
+
+.customize-teaser__art {
+  position: relative;
+  min-height: 430px;
+}
+
+.teaser-mockup {
+  position: absolute;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 22px;
+  background: #ece9e3;
+  box-shadow: 0 36px 70px -34px rgba(0, 0, 0, 0.75);
+}
+
+.teaser-mockup img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.teaser-mockup--back {
+  top: 22px;
+  right: 2%;
+  width: min(56%, 275px);
+  transform: rotate(6deg);
+  opacity: 0.96;
+}
+
+.teaser-mockup--front {
+  bottom: 4px;
+  left: 4%;
+  z-index: 2;
+  width: min(65%, 325px);
+  transform: rotate(-4deg);
+}
+
+.teaser-tag {
+  position: absolute;
+  z-index: 3;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 13px;
+  border-radius: var(--radius-pill);
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  line-height: 1;
+  box-shadow: var(--shadow-sm);
+}
+
+.teaser-tag::before {
+  content: "";
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.teaser-tag--light {
+  top: 18%;
+  left: 0;
+  background: #ffffff;
+  color: var(--ink);
+}
+
+.teaser-tag--light::before {
+  background: #f4f2ee;
+  border: 1px solid rgba(9, 9, 9, 0.22);
+}
+
+.teaser-tag--dark {
+  right: 4%;
+  bottom: 7%;
+  background: var(--ink);
+  color: #ffffff;
+}
+
+.teaser-tag--dark::before {
+  background: #121212;
+  border: 1px solid rgba(255, 255, 255, 0.32);
+}
+
+/* ---------- Ajustes responsivos do store.css ---------- */
+
+@media (max-width: 980px) {
+  .customize-teaser__grid {
+    grid-template-columns: 1fr;
+    gap: 36px;
+  }
+
+  .customize-teaser__copy {
+    max-width: 640px;
+  }
+
+  .customize-teaser__art {
+    min-height: 400px;
+    max-width: 520px;
+    width: 100%;
+    margin-inline: auto;
+  }
+}
+
+@media (max-width: 860px) {
+  .stamp-dialog__panel {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 699px) {
+  .whatsapp-float {
+    left: max(14px, env(safe-area-inset-left));
+    bottom: calc(14px + env(safe-area-inset-bottom));
+    width: 48px;
+    height: 48px;
+  }
+
+  .whatsapp-float svg {
+    width: 26px;
+    height: 26px;
+  }
+
+  .customize-teaser__art {
+    min-height: 340px;
+    max-width: 390px;
+  }
+
+  .teaser-mockup {
+    border-radius: 18px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .whatsapp-float::after {
+    animation: none;
+    display: none;
+  }
+}

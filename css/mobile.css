@@ -1,0 +1,1229 @@
+/* ==========================================================================
+   Se Vira — Camada de layout para celular
+   Carregada por último: ajusta toque, densidade, rolagem e o modal em telas
+   pequenas sem alterar a experiência desktop.
+   ========================================================================== */
+
+@media (max-width: 699px) {
+  html {
+    scroll-padding-top: calc(var(--header-offset) + 14px);
+  }
+
+  body {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  a,
+  button,
+  summary,
+  input,
+  select {
+    touch-action: manipulation;
+  }
+
+  /* ---------- Cabeçalho e menu ---------- */
+
+  .site-header__inner {
+    gap: 10px;
+  }
+
+  .brand {
+    padding: 4px 7px;
+  }
+
+  .brand img {
+    height: 36px;
+  }
+
+  .site-header.is-scrolled .brand img {
+    height: 30px;
+  }
+
+  .menu-toggle {
+    width: 42px;
+    height: 42px;
+  }
+
+  .mobile-menu {
+    padding-top: 6px;
+    background: radial-gradient(90% 42% at 100% 0%, rgba(255, 106, 0, 0.12), transparent 70%), #000000;
+    border-top-color: rgba(255, 255, 255, 0.06);
+  }
+
+  .mobile-menu__link {
+    min-height: 58px;
+    padding: 12px 2px;
+    font-size: clamp(1.42rem, 7vw, 1.7rem);
+  }
+
+  .mobile-menu__link:active {
+    color: var(--accent);
+  }
+
+  .mobile-menu__cta {
+    min-height: 52px;
+    margin-top: 20px;
+  }
+
+  .mobile-menu__note {
+    font-size: 0.84rem;
+  }
+
+  /* ---------- Ritmo geral das seções ---------- */
+
+  :root {
+    --section-y: clamp(52px, 13vw, 72px);
+  }
+
+  .section-head {
+    gap: 12px;
+    margin-bottom: 26px;
+  }
+
+  .home-featured .section-head,
+  .categories-section .section-head {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  .section-title {
+    font-size: clamp(1.9rem, 8.5vw, 2.35rem);
+    line-height: 1;
+  }
+
+  .section-sub {
+    margin-top: 10px;
+    font-size: 0.96rem;
+    line-height: 1.58;
+  }
+
+  /* ---------- Hero e busca ---------- */
+
+  .hero {
+    padding-top: clamp(30px, 8vw, 44px);
+  }
+
+  .hero-search {
+    margin-top: 20px;
+  }
+
+  .hero-search__chips {
+    gap: 7px;
+    margin-top: 11px;
+  }
+
+  .hero-search__chip {
+    min-height: 36px;
+    padding: 6px 7px 6px 11px;
+    font-size: 0.78rem;
+  }
+
+  .hero-search__chip-count {
+    min-width: 22px;
+    height: 20px;
+    font-size: 0.66rem;
+  }
+
+  .hero__actions {
+    gap: 10px;
+    margin-top: 20px;
+  }
+
+  .hero__actions .btn {
+    min-height: 48px;
+  }
+
+  .hero__meta {
+    gap: 10px 18px;
+    margin-top: 20px;
+    font-size: 0.82rem;
+  }
+
+  .hero__visual {
+    min-height: 315px;
+    margin-top: 4px;
+  }
+
+  /* ---------- Grid de estampas ---------- */
+
+  .stamp-grid {
+    gap: 18px 12px;
+  }
+
+  .stamp-card__title {
+    margin-top: 8px;
+    font-size: 0.88rem;
+    line-height: 1.3;
+  }
+
+  .stamp-card__badge,
+  .stamp-card__photos {
+    font-size: 0.64rem;
+  }
+
+  /* ---------- Home: Qual é a sua vibe? ---------- */
+
+  .vibe {
+    gap: 16px;
+    padding: 14px;
+    border-radius: 20px;
+  }
+
+  .vibe__options {
+    gap: 8px;
+  }
+
+  .vibe-btn {
+    min-height: 58px;
+    padding: 10px 12px;
+    gap: 10px;
+  }
+
+  .vibe-btn__icon {
+    width: 38px;
+    height: 38px;
+    border-radius: 11px;
+  }
+
+  .vibe-btn__icon svg {
+    width: 19px;
+    height: 19px;
+  }
+
+  .vibe-btn__name {
+    font-size: 0.92rem;
+  }
+
+  .vibe-btn__meta {
+    font-size: 0.72rem;
+  }
+
+  .vibe__preview-head {
+    flex-wrap: wrap;
+    gap: 6px 10px;
+    margin-bottom: 10px;
+  }
+
+  .vibe__live {
+    font-size: 0.78rem;
+  }
+
+  .vibe__preview .text-link {
+    font-size: 0.78rem;
+  }
+
+  /* Prévia vira um carrossel horizontal: cards maiores e gesto de arrastar */
+  .vibe__grid {
+    display: flex;
+    align-items: stretch;
+    gap: 10px;
+    margin-inline: -14px;
+    padding: 2px 14px 8px;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: 14px;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .vibe__grid::-webkit-scrollbar {
+    display: none;
+  }
+
+  .vibe__grid .stamp-card {
+    flex: 0 0 44%;
+    min-width: 140px;
+    max-width: 190px;
+    scroll-snap-align: start;
+  }
+
+  .vibe__grid .stamp-card__title {
+    margin-top: 8px;
+    font-size: 0.78rem;
+    line-height: 1.3;
+  }
+
+  .vibe__grid .stamp-card__badge {
+    font-size: 0.6rem;
+  }
+
+  .vibe__fallback {
+    flex: 1 1 100%;
+    font-size: 0.84rem;
+  }
+
+  /* ---------- Home: categorias em 2 colunas compactas ---------- */
+
+  .category-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .category-card {
+    min-height: 0;
+    aspect-ratio: 4 / 4.9;
+    border-radius: 16px;
+  }
+
+  .category-card__body {
+    min-height: 0;
+    gap: 4px;
+    padding: 12px;
+  }
+
+  .category-card__count {
+    font-size: 0.62rem;
+    letter-spacing: 0.08em;
+  }
+
+  .category-card__name {
+    font-size: 1rem;
+    line-height: 1.12;
+  }
+
+  .category-card__link {
+    gap: 4px;
+    margin-top: 4px;
+    font-size: 0.72rem;
+  }
+
+  .category-card__link svg {
+    width: 13px;
+    height: 13px;
+  }
+
+  .category-card--empty .category-card__body {
+    justify-content: space-between;
+    gap: 8px;
+    padding: 12px;
+  }
+
+  .category-card__empty-icon {
+    width: 34px;
+    height: 34px;
+  }
+
+  .category-card__empty-icon svg {
+    width: 17px;
+    height: 17px;
+  }
+
+  .category-card--empty .category-card__name {
+    font-size: 0.94rem;
+  }
+
+  .category-card--empty .category-card__count {
+    font-size: 0.7rem;
+  }
+
+  .category-card__empty {
+    font-size: 0.74rem;
+    line-height: 1.4;
+  }
+
+  /* ---------- Home: Lookbook ---------- */
+
+  .lookbook__stage {
+    gap: 16px;
+    padding: 12px;
+    border-radius: 20px;
+  }
+
+  .lookbook__frame {
+    border-radius: 14px;
+  }
+
+  .lookbook__content {
+    gap: 10px;
+    padding: 2px 2px 4px;
+  }
+
+  .lookbook__title {
+    font-size: clamp(1.45rem, 6.4vw, 1.85rem);
+    line-height: 1.02;
+  }
+
+  .lookbook__note {
+    font-size: 0.86rem;
+    line-height: 1.55;
+  }
+
+  .lookbook__actions {
+    gap: 8px;
+    margin-top: 2px;
+  }
+
+  .lookbook__actions .btn {
+    min-height: 46px;
+  }
+
+  .lookbook__controls {
+    gap: 8px;
+    padding-top: 6px;
+  }
+
+  .lookbook__dots {
+    justify-content: flex-start;
+    gap: 7px;
+  }
+
+  .lookbook__dot {
+    width: 40px;
+    height: 50px;
+  }
+
+  .lookbook__slide-num {
+    font-size: 2.8rem;
+    right: 10px;
+    bottom: 4px;
+  }
+
+  /* ---------- Passos: linhas compactas com número à esquerda ---------- */
+
+  .steps-grid {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+
+  .step-card {
+    display: grid;
+    grid-template-columns: 46px minmax(0, 1fr);
+    grid-template-areas:
+      "num title"
+      "num text";
+    align-items: center;
+    column-gap: 13px;
+    row-gap: 2px;
+    min-height: 0;
+    padding: 14px 15px;
+    border-radius: 16px;
+  }
+
+  .step-card:hover {
+    transform: none;
+  }
+
+  .step-card::after {
+    top: -32px;
+    right: -28px;
+    width: 88px;
+    height: 88px;
+  }
+
+  .step-card__num {
+    grid-area: num;
+    align-self: center;
+    font-size: 1.9rem;
+  }
+
+  .step-card__title {
+    grid-area: title;
+    font-size: 1rem;
+    line-height: 1.2;
+  }
+
+  .step-card__text {
+    grid-area: text;
+    font-size: 0.82rem;
+    line-height: 1.5;
+  }
+
+  /* ---------- Números, estatísticas, dicas e FAQ ---------- */
+
+  .stats-grid {
+    gap: 20px 14px;
+  }
+
+  .stat__value {
+    font-size: clamp(2.1rem, 10vw, 2.7rem);
+  }
+
+  .stat__label {
+    font-size: 0.78rem;
+  }
+
+  .number-grid {
+    gap: 10px;
+  }
+
+  .number-card {
+    padding: 16px 14px;
+    border-radius: 16px;
+  }
+
+  .number-card__value {
+    font-size: 2rem;
+  }
+
+  .number-card__label {
+    margin-top: 6px;
+    font-size: 0.78rem;
+  }
+
+  .number-card:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+
+  .tips-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .tip-card {
+    gap: 6px;
+    padding: 14px;
+    border-radius: 16px;
+  }
+
+  .tip-card__icon {
+    width: 36px;
+    height: 36px;
+    margin-bottom: 2px;
+    border-radius: 10px;
+  }
+
+  .tip-card__icon svg {
+    width: 18px;
+    height: 18px;
+  }
+
+  .tip-card__title {
+    font-size: 0.92rem;
+  }
+
+  .tip-card__text {
+    font-size: 0.78rem;
+    line-height: 1.5;
+  }
+
+  .note-box {
+    padding: 14px;
+    font-size: 0.8rem;
+    line-height: 1.5;
+  }
+
+  .cat-dist {
+    margin-top: 20px;
+    padding: 16px;
+    border-radius: 20px;
+  }
+
+  .cat-dist__head {
+    margin-bottom: 16px;
+  }
+
+  .cat-dist__title {
+    font-size: 1.35rem;
+  }
+
+  .cat-dist__sub {
+    font-size: 0.84rem;
+    line-height: 1.5;
+  }
+
+  .cat-dist__list {
+    gap: 13px;
+  }
+
+  .cat-dist__name {
+    font-size: 0.84rem;
+  }
+
+  .cat-dist__value {
+    font-size: 0.76rem;
+  }
+
+  .cat-dist__value strong {
+    font-size: 0.92rem;
+  }
+
+  .cat-dist__track {
+    height: 10px;
+  }
+
+  .cat-dist__note {
+    margin-top: 16px;
+    padding-top: 12px;
+    font-size: 0.78rem;
+  }
+
+  .mini-gallery__group {
+    gap: 10px;
+    padding: 10px;
+    border-radius: 16px;
+  }
+
+  .mini-gallery__thumb {
+    width: 52px;
+    height: 65px;
+    border-radius: 8px;
+  }
+
+  .mini-gallery__label {
+    font-size: 0.84rem;
+  }
+
+  .mini-gallery__meta {
+    font-size: 0.72rem;
+  }
+
+  .faq__item {
+    border-radius: 16px;
+  }
+
+  .faq__q {
+    min-height: 52px;
+    padding: 14px 15px;
+    font-size: 0.94rem;
+  }
+
+  .faq__a {
+    padding: 0 15px 15px;
+    font-size: 0.86rem;
+    line-height: 1.6;
+  }
+
+  /* ---------- Surpresa, CTA e rodapé ---------- */
+
+  .surprise {
+    gap: 18px;
+    padding: 22px 18px;
+    border-radius: 20px;
+  }
+
+  .surprise .btn {
+    min-height: 48px;
+  }
+
+  .cta-band {
+    padding-block: 52px;
+  }
+
+  .cta-band__title {
+    font-size: clamp(2rem, 9vw, 2.5rem);
+    line-height: 1;
+  }
+
+  .cta-band__actions {
+    gap: 10px;
+    margin-top: 20px;
+  }
+
+  .cta-band__actions .btn {
+    min-height: 48px;
+  }
+
+  .site-footer {
+    padding-top: 44px;
+  }
+
+  .footer__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px 18px;
+    padding-bottom: 28px;
+  }
+
+  .footer__brand {
+    grid-column: 1 / -1;
+  }
+
+  .footer__phrase {
+    margin-top: 16px;
+    font-size: 1.45rem;
+  }
+
+  .footer__note {
+    margin-top: 10px;
+    font-size: 0.84rem;
+  }
+
+  .footer__title {
+    margin-bottom: 8px;
+    font-size: 0.68rem;
+  }
+
+  .footer__list {
+    gap: 4px;
+  }
+
+  .footer__link {
+    min-height: 36px;
+    padding-block: 5px;
+    font-size: 0.84rem;
+  }
+
+  .footer__bottom {
+    gap: 6px 16px;
+    padding: 14px 0 calc(18px + env(safe-area-inset-bottom));
+    font-size: 0.74rem;
+  }
+
+  /* ---------- Catálogo: cabeçalho e toolbar compactos ---------- */
+
+  .catalog-head {
+    padding-block: 32px 26px;
+  }
+
+  .catalog-head__title {
+    font-size: clamp(2.4rem, 11vw, 3.1rem);
+  }
+
+  .catalog-head__sub {
+    margin-top: 10px;
+    font-size: 0.94rem;
+    line-height: 1.55;
+  }
+
+  .catalog-head__total {
+    margin-top: 14px;
+    padding: 8px 13px;
+    font-size: 0.8rem;
+  }
+
+  .catalog-head__total strong {
+    font-size: 0.92rem;
+  }
+
+  /* No celular a barra de filtros rola com a página: não cobre metade da tela */
+  .catalog-toolbar {
+    position: static;
+    background: var(--paper);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    box-shadow: none;
+  }
+
+  .catalog-toolbar__inner {
+    gap: 10px;
+    padding-block: 12px;
+  }
+
+  .toolbar__row {
+    gap: 10px;
+  }
+
+  .toolbar__search {
+    flex: 1 1 100%;
+    max-width: none;
+  }
+
+  .toolbar__input {
+    height: 46px;
+    padding-right: 16px;
+    font-size: 0.92rem;
+  }
+
+  .toolbar__search svg {
+    left: 14px;
+  }
+
+  /* Ordenar + Grade/Lista + Limpar cabem em uma única linha */
+  .toolbar__controls {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    margin-left: 0;
+  }
+
+  .toolbar__sort {
+    min-width: 0;
+    gap: 0;
+  }
+
+  .toolbar__sort .select-wrap {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .select-wrap select {
+    width: 100%;
+    min-width: 0;
+    height: 42px;
+    padding-left: 12px;
+    padding-right: 30px;
+    font-size: 0.8rem;
+    text-overflow: ellipsis;
+  }
+
+  .view-toggle {
+    flex: none;
+  }
+
+  .view-toggle__btn {
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    justify-content: center;
+    gap: 0;
+  }
+
+  .view-toggle__btn span {
+    display: none;
+  }
+
+  .toolbar__clear {
+    min-height: 40px;
+    padding: 8px 10px;
+    font-size: 0.72rem;
+  }
+
+  .toolbar__chips {
+    gap: 8px;
+    margin-inline: calc(var(--gutter) * -1);
+    padding: 2px var(--gutter) 6px;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x proximity;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .toolbar__chips::-webkit-scrollbar {
+    display: none;
+  }
+
+  .chip {
+    flex: 0 0 auto;
+    min-height: 40px;
+    padding: 8px 12px;
+    font-size: 0.8rem;
+    scroll-snap-align: start;
+  }
+
+  .chip__count {
+    height: 22px;
+    font-size: 0.68rem;
+  }
+
+  .catalog-main {
+    padding-block: 18px var(--section-y);
+  }
+
+  .catalog-results {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+    margin-bottom: 16px;
+  }
+
+  .results-count {
+    font-size: 0.84rem;
+  }
+
+  .results-hint {
+    font-size: 0.76rem;
+  }
+
+  .stamp-grid--list {
+    gap: 10px;
+  }
+
+  .stamp-grid--list .stamp-card__link {
+    grid-template-columns: 108px minmax(0, 1fr);
+    gap: 12px;
+    padding: 9px;
+    border-radius: 16px;
+  }
+
+  .stamp-grid--list .stamp-card__media {
+    border-radius: 12px;
+  }
+
+  .stamp-grid--list .stamp-card__body {
+    gap: 6px;
+    padding: 2px 2px 2px 0;
+  }
+
+  .stamp-grid--list .stamp-card__title {
+    font-size: 0.94rem;
+    line-height: 1.25;
+  }
+
+  .stamp-grid--list .stamp-card__meta {
+    gap: 3px 8px;
+    font-size: 0.72rem;
+  }
+
+  .stamp-grid--list .stamp-card__cta {
+    min-height: 36px;
+    padding: 7px 12px;
+    font-size: 0.72rem;
+  }
+
+  /* ---------- Modal em tela cheia no celular ---------- */
+
+  .stamp-dialog {
+    inset: 0;
+    width: 100vw;
+    max-width: none;
+    height: 100dvh;
+    max-height: 100dvh;
+    margin: 0;
+    border-radius: 0;
+  }
+
+  .stamp-dialog__panel {
+    display: flex;
+    flex-direction: column;
+    height: 100dvh;
+    max-height: 100dvh;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .stamp-dialog__media {
+    flex: none;
+    padding: 10px 10px 8px;
+  }
+
+  .gallery__stage {
+    height: clamp(250px, 38dvh, 340px);
+    border-radius: 14px;
+  }
+
+  .gallery__zoom {
+    top: 12px;
+    right: auto;
+    left: 12px;
+    width: 42px;
+    height: 42px;
+  }
+
+  .gallery__thumbs {
+    gap: 8px;
+    padding-top: 8px;
+  }
+
+  .gallery__thumb {
+    width: 52px;
+    height: 65px;
+  }
+
+  .stamp-dialog__info {
+    gap: 10px;
+    padding: 16px 16px calc(20px + env(safe-area-inset-bottom));
+  }
+
+  .stamp-dialog__title {
+    font-size: clamp(1.6rem, 7.5vw, 2rem);
+    line-height: 1.02;
+  }
+
+  .stamp-meta {
+    gap: 10px 14px;
+    padding-block: 12px;
+  }
+
+  .stamp-meta dt {
+    font-size: 0.66rem;
+  }
+
+  .stamp-meta dd {
+    font-size: 0.86rem;
+  }
+
+  .stamp-dialog__note {
+    font-size: 0.8rem;
+    line-height: 1.5;
+  }
+
+  .stamp-dialog__actions {
+    gap: 8px;
+    margin-top: 4px;
+  }
+
+  .stamp-dialog__actions .btn {
+    min-height: 46px;
+    padding-block: 11px;
+    font-size: 0.86rem;
+  }
+
+  .stamp-dialog__nav {
+    gap: 8px;
+    padding-top: 10px;
+  }
+
+  .stamp-dialog__nav-btn {
+    min-height: 40px;
+    padding: 8px 10px;
+    font-size: 0.74rem;
+  }
+
+  .stamp-dialog__position {
+    font-size: 0.72rem;
+  }
+
+  .stamp-dialog__close {
+    position: fixed;
+    top: max(14px, env(safe-area-inset-top));
+    right: max(14px, env(safe-area-inset-right));
+    width: 44px;
+    height: 44px;
+  }
+
+  /* ---------- Flutuantes: menos obstrução na tela pequena ---------- */
+
+  .back-to-top {
+    right: max(14px, env(safe-area-inset-right));
+    bottom: calc(14px + env(safe-area-inset-bottom));
+    width: 44px;
+    height: 44px;
+  }
+
+  .back-to-top__arrow {
+    width: 18px;
+    height: 18px;
+  }
+
+  .toast {
+    bottom: calc(72px + env(safe-area-inset-bottom));
+    max-width: calc(100vw - 24px);
+    padding: 10px 14px;
+    font-size: 0.82rem;
+  }
+}
+
+/* Telas muito estreitas: evita botão de busca apertado e dá mais respiro */
+@media (max-width: 380px) {
+  .hero-search__field {
+    flex-wrap: wrap;
+    gap: 6px;
+    padding: 6px;
+    border-radius: 18px;
+  }
+
+  .hero-search__icon {
+    margin-left: 10px;
+  }
+
+  .hero-search__input {
+    flex: 1 1 calc(100% - 48px);
+    height: 42px;
+  }
+
+  .hero-search__submit {
+    flex: 1 1 100%;
+    justify-content: center;
+    min-height: 42px;
+    border-radius: 12px;
+  }
+
+  .vibe__grid .stamp-card {
+    flex-basis: 48%;
+  }
+
+  .toolbar__controls {
+    gap: 6px;
+  }
+
+  .toolbar__clear {
+    padding-inline: 8px;
+    font-size: 0.68rem;
+  }
+
+  .category-card__name {
+    font-size: 0.94rem;
+  }
+}
+
+/* Tablets em pé: toolbar compacta sem ocupar a tela inteira */
+@media (min-width: 700px) and (max-width: 860px) {
+  .catalog-toolbar {
+    position: static;
+  }
+
+  .toolbar__controls {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    gap: 8px;
+  }
+
+  .toolbar__sort .select-wrap {
+    width: 100%;
+  }
+
+  .view-toggle__btn {
+    height: 40px;
+  }
+}
+
+/* ==========================================================================
+   Loja / pedidos / modal do produto / personalização no celular
+   ========================================================================== */
+
+@media (max-width: 699px) {
+  .site-header__cta {
+    display: none;
+  }
+
+  .stamp-dialog__media .gallery__stage {
+    height: clamp(230px, 33dvh, 300px);
+  }
+
+  .footer__wa {
+    min-height: 44px;
+    margin-top: 10px;
+  }
+
+  .customize-teaser__grid {
+    gap: 26px;
+  }
+
+  .customize-teaser__actions {
+    gap: 12px;
+    margin-top: 18px;
+  }
+
+  .customize-teaser__actions .btn {
+    width: 100%;
+  }
+
+  .customize-teaser__note {
+    font-size: 0.78rem;
+  }
+
+  .customize-teaser__art {
+    min-height: 310px;
+    max-width: 340px;
+  }
+
+  .teaser-mockup--front {
+    left: 2%;
+    width: 66%;
+  }
+
+  .teaser-mockup--back {
+    right: 2%;
+    width: 55%;
+  }
+
+  .teaser-tag {
+    padding: 6px 11px;
+    font-size: 0.68rem;
+  }
+
+  /* Modal do produto em tela cheia */
+  .stamp-dialog__info {
+    gap: 9px;
+    padding: 14px 16px calc(20px + env(safe-area-inset-bottom));
+  }
+
+  .stamp-dialog__topline {
+    gap: 6px 10px;
+  }
+
+  .stamp-dialog__meta {
+    font-size: 0.72rem;
+  }
+
+  .stamp-dialog__title {
+    margin-top: 0;
+    font-size: clamp(1.55rem, 7.2vw, 1.95rem);
+  }
+
+  .stamp-dialog__lead {
+    font-size: 0.84rem;
+  }
+
+  .order-colors {
+    gap: 7px;
+    margin-top: 2px;
+  }
+
+  .order-colors__label {
+    font-size: 0.66rem;
+  }
+
+  .stamp-dialog .color-options {
+    gap: 8px;
+  }
+
+  .stamp-dialog .color-option {
+    flex: 1 1 0;
+    justify-content: center;
+    min-height: 44px;
+    padding: 6px 12px;
+    font-size: 0.84rem;
+  }
+
+  .stamp-dialog .color-option__swatch {
+    width: 24px;
+    height: 24px;
+  }
+
+  .stamp-dialog__actions {
+    gap: 8px;
+    margin-top: 2px;
+  }
+
+  .stamp-dialog__actions .btn--lg {
+    min-height: 46px;
+    padding: 10px 16px;
+    font-size: 0.86rem;
+  }
+
+  .stamp-dialog__actions .btn--outline {
+    min-height: 44px;
+    padding: 9px 14px;
+    font-size: 0.82rem;
+  }
+
+  .stamp-dialog__note {
+    font-size: 0.74rem;
+  }
+
+  .stamp-dialog__utils {
+    gap: 6px;
+  }
+
+  .icon-link {
+    flex: 1 1 auto;
+    justify-content: center;
+    min-height: 40px;
+    padding: 7px 10px;
+    font-size: 0.74rem;
+  }
+
+  .stamp-dialog__nav {
+    gap: 8px;
+    padding-top: 8px;
+  }
+
+  .stamp-dialog__nav-btn {
+    min-height: 40px;
+    padding: 7px 10px;
+    font-size: 0.74rem;
+  }
+}
+
+@media (max-width: 380px) {
+  .site-header__cta span {
+    display: none;
+  }
+
+  .stamp-dialog__media {
+    padding: 8px 8px 6px;
+  }
+
+  .stamp-dialog__info {
+    padding-inline: 14px;
+  }
+
+  .stamp-dialog__actions .btn--lg {
+    min-height: 44px;
+    font-size: 0.82rem;
+  }
+
+  .stamp-dialog__actions .btn--outline {
+    font-size: 0.78rem;
+  }
+
+  .icon-link span {
+    font-size: 0.7rem;
+  }
+}
