@@ -2,7 +2,7 @@
 // Se Vira — Edge Function "cliente"
 // Cadastro de clientes do catálogo + histórico de visitas (data/hora/página).
 // Deploy: supabase functions deploy cliente --no-verify-jwt
-// Secrets: SUPABASE_SECRET_KEY (ou SUPABASE_SERVICE_ROLE_KEY),
+// Secrets: SE_VIRA_SUPABASE_SECRET_KEY (recomendado) ou SUPABASE_SERVICE_ROLE_KEY,
 //          ALLOWED_ORIGINS (opcional)
 // ============================================================================
 
@@ -13,7 +13,10 @@ const DEFAULT_ORIGIN = 'https://se-vira.github.io';
 
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL') || '';
 const SERVICE_KEY =
-  Deno.env.get('SUPABASE_SECRET_KEY') || Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') || '';
+  Deno.env.get('SE_VIRA_SUPABASE_SECRET_KEY') ||
+  Deno.env.get('SUPABASE_SECRET_KEY') ||
+  Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ||
+  '';
 const EXTRA_ORIGINS = (Deno.env.get('ALLOWED_ORIGINS') || '')
   .split(',')
   .map((origin) => origin.trim().replace(/\/+$/, ''))

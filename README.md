@@ -52,7 +52,7 @@ Arquitetura: **Supabase Storage + Edge Functions + link seguro no WhatsApp**. O 
 - Em falha do Supabase/desligado, o site mantém o fallback manual (Web Share nativo no celular ou download do layout + WhatsApp).
 - Configuração do site em `js/config.js` (`supabase.url`, `supabase.publishableKey`, `supabase.enabled`, `functions`). A chave **publishable** é pública; a **secret** nunca fica no site/repositório.
 - SQL, Edge Functions (`pedido` e `cliente`), secrets, CORS, expiração de 30 dias, limpeza e passo a passo: **`supabase/README.md`**.
-- **Importante:** as chaves fornecidas não aplicam SQL nem publicam Edge Functions. Rode `supabase/schema.sql` e publique as funções conforme o guia; até lá os fluxos mostram erro amigável e usam fallback/offline.
+- **Status:** o schema, as Edge Functions `pedido`/`cliente` e os secrets já foram aplicados/publicados no projeto `tgtersyncqwmpkkdblkj`, e o fluxo real foi testado. Para reaplicar ou configurar outro projeto, siga `supabase/README.md`; o secret da função usa o nome `SE_VIRA_SUPABASE_SECRET_KEY` (o CLI recusa prefixo `SUPABASE_`).
 
 ## Arquivos e configuração
 

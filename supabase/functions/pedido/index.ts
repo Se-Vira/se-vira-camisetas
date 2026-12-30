@@ -2,7 +2,7 @@
 // Se Vira — Edge Function "pedido"
 // Personalização: iniciar upload assinado → finalizar → consultar → limpar.
 // Deploy: supabase functions deploy pedido --no-verify-jwt
-// Secrets: SUPABASE_SECRET_KEY (ou SUPABASE_SERVICE_ROLE_KEY), SITE_URL,
+// Secrets: SE_VIRA_SUPABASE_SECRET_KEY (ou SUPABASE_SERVICE_ROLE_KEY), SITE_URL,
 //          CLEANUP_SECRET, ALLOWED_ORIGINS (opcional)
 // ============================================================================
 
@@ -27,7 +27,10 @@ const DEFAULT_ORIGIN = 'https://se-vira.github.io';
 
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL') || '';
 const SERVICE_KEY =
-  Deno.env.get('SUPABASE_SECRET_KEY') || Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') || '';
+  Deno.env.get('SE_VIRA_SUPABASE_SECRET_KEY') ||
+  Deno.env.get('SUPABASE_SECRET_KEY') ||
+  Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ||
+  '';
 const SITE_URL = (Deno.env.get('SITE_URL') || DEFAULT_SITE_URL).replace(/\/+$/, '');
 const CLEANUP_SECRET = Deno.env.get('CLEANUP_SECRET') || '';
 const EXTRA_ORIGINS = (Deno.env.get('ALLOWED_ORIGINS') || '')

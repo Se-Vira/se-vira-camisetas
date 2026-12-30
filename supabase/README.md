@@ -9,6 +9,8 @@ O site usa apenas a **URL** e a **publishable key** (`sb_publishable_...`) em `j
 
 Projeto atual: `https://tgtersyncqwmpkkdblkj.supabase.co`.
 
+**Status neste projeto (30/12/2026):** `schema.sql` já foi aplicado, as Edge Functions `pedido` e `cliente` já estão publicadas com `verify_jwt=false`, os secrets `SE_VIRA_SUPABASE_SECRET_KEY`, `CLEANUP_SECRET` e `SITE_URL` já foram configurados e o fluxo real (cadastro, visitas, upload, consulta e limpeza) foi testado com sucesso. Os passos abaixo servem para reaplicar ou configurar um projeto novo.
+
 ## 1. Aplicar o schema
 
 1. Abra **SQL Editor** no Dashboard do Supabase.
@@ -33,7 +35,7 @@ As duas funções precisam de **Verify JWT desabilitado** (`verify_jwt = false`)
    - Desative **Verify JWT**.
 2. Repita para `cliente` com [`functions/cliente/index.ts`](./functions/cliente/index.ts), também sem Verify JWT.
 3. Em **Edge Functions → Secrets** (ou Project Settings → Edge Functions), defina:
-   - `SUPABASE_SECRET_KEY` = sua chave secreta (`sb_secret_...`). Opcional se o runtime já expuser `SUPABASE_SERVICE_ROLE_KEY` (o código usa `SUPABASE_SECRET_KEY` e faz fallback para `SUPABASE_SERVICE_ROLE_KEY`).
+   - `SE_VIRA_SUPABASE_SECRET_KEY` = sua chave secreta (`sb_secret_...`). **Use este nome**: o CLI do Supabase recusa nomes que começam com `SUPABASE_`. O código também aceita `SUPABASE_SECRET_KEY`/`SUPABASE_SERVICE_ROLE_KEY` como fallback, mas `SE_VIRA_SUPABASE_SECRET_KEY` garante funcionamento via CLI/Dashboard.
    - `SITE_URL` = `https://se-vira.github.io/se-vira-camisetas` (opcional; já é o padrão).
    - `CLEANUP_SECRET` = uma senha aleatória para chamar a limpeza de pedidos expirados (opcional, recomendado).
    - `ALLOWED_ORIGINS` = origens extras separadas por vírgula, sem barra final (opcional). Por padrão o CORS aceita exatamente `https://se-vira.github.io` (sem o path `/se-vira-camisetas`) e `http://localhost:<porta>` / `http://127.0.0.1:<porta>`.
@@ -45,9 +47,8 @@ O CLI do Supabase precisa de login (`supabase login`) ou `SUPABASE_ACCESS_TOKEN`
 ```bash
 cd "Site" # caminho onde está a pasta supabase/
 supabase link --project-ref tgtersyncqwmpkkdblkj
-supabase secrets set SUPABASE_SECRET_KEY="<sb_secret_...>" CLEANUP_SECRET="<senha>" SITE_URL="https://se-vira.github.io/se-vira-camisetas"
-supabase functions deploy pedido
-supabase functions deploy cliente
+supabase secrets set SE_VIRA_SUPABASE_SECRET_KEY="<sb_secret_...>" CLEANUP_SECRET="<senha>" SITE_URL="https://se-vira.github.io/se-vira-camisetas"
+supabase functions deploy pedido cliente --use-api --no-verify-jwt
 ```
 
 O [`config.toml`](./config.toml) já define `verify_jwt = false` para `pedido` e `cliente`. Se preferir não usar o arquivo, acrescente `--no-verify-jwt` em cada `functions deploy`.
@@ -65,7 +66,7 @@ supabase: {
 }
 ```
 
-Publique no GitHub Pages (`main`). Enquanto as funções não estiverem publicadas, o site mostra mensagens de erro amigáveis e mantém o cadastro local/fallback de personalização.
+Publique no GitHub Pages (`main`). Neste projeto as funções já estão publicadas; em um projeto novo, enquanto não forem publicadas, o site mostra mensagens de erro amigáveis e mantém o cadastro local/fallback de personalização.
 
 ## 4. Testar
 
