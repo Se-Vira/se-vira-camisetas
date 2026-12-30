@@ -23,8 +23,13 @@
     return 'https://wa.me/' + phone() + '?text=' + encodeURIComponent(String(message || ''));
   }
 
+  function messages() {
+    return SV.whatsappMessages || null;
+  }
+
   function genericUrl() {
-    return waUrl(config.messages.generic);
+    const m = messages();
+    return waUrl(m && typeof m.generic === 'function' ? m.generic() : config.messages.generic);
   }
 
   function colorName(colorId) {
@@ -55,6 +60,18 @@
     const opts = extra || {};
     const cor = colorName(colorId || config.defaultColor);
     const link = publicLink('catalogo.html', { estampa: item.id });
+    const m = messages();
+    if (m && typeof m.product === 'function') {
+      return m.product({
+        name: item.displayName,
+        category: item.categoryName,
+        code: item.code,
+        color: cor,
+        size: opts.size || '',
+        qty: opts.qty || 1,
+        link: link
+      });
+    }
     const lines = [
       'Olá! Quero pedir esta camiseta:',
       '• Estampa: ' + clean(item.displayName),
@@ -70,6 +87,10 @@
 
   function customMessage(colorId, photoName) {
     const cor = colorName(colorId || config.defaultColor);
+    const m = messages();
+    if (m && typeof m.custom === 'function') {
+      return m.custom({ color: cor, photoName: photoName || 'minha foto' });
+    }
     const link = publicLink('personalizar.html');
     const lines = [
       'Olá! Quero uma camiseta personalizada.',

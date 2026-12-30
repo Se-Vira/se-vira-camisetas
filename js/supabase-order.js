@@ -34,6 +34,15 @@
   }
 
   function buildMessage(colorId, photoName, code, pedidoUrl) {
+    const m = SV.whatsappMessages;
+    if (m && typeof m.customWithLink === 'function') {
+      return m.customWithLink({
+        color: colorName(colorId),
+        photoName: photoName || 'minha foto',
+        code: code || '',
+        link: pedidoUrl || ''
+      });
+    }
     const lines = [
       'Olá! Quero uma camiseta personalizada.',
       '• Cor: ' + colorName(colorId),

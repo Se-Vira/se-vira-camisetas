@@ -624,9 +624,14 @@
     });
 
     if (els.waDirect) {
+      const helpMsg = SV.whatsappMessages;
       els.waDirect.setAttribute(
         'href',
-        order.waUrl('Olá! Quero personalizar uma camiseta. Pode me ajudar?')
+        order.waUrl(
+          helpMsg && typeof helpMsg.customHelp === 'function'
+            ? helpMsg.customHelp()
+            : 'Olá! Quero personalizar uma camiseta. Pode me ajudar?'
+        )
       );
     }
     if (els.resultWa) {

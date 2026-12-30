@@ -123,41 +123,50 @@
 
   function buildMessage() {
     const client = SV.client ? SV.client.get() : null;
-    const lines = ['*Olá, Se Vira! Quero finalizar meu pedido:*', ''];
-
-    if (client) {
-      lines.push('*Cliente:* ' + client.nome);
-      lines.push('*Telefone:* ' + formatPhone(client.telefone));
-      lines.push('');
-    }
-
-    lines.push('*Itens:*');
-    let index = 0;
+    const itemLines = [];
     items.forEach(function (entry) {
       const item = product(entry.productId);
       if (!item) return;
-      index += 1;
-      const cor = config.getColor ? config.getColor(entry.colorId).nome : entry.colorId;
-      lines.push(index + '. *' + item.displayName + '* — ' + item.categoryName);
-      lines.push('   Código: ' + item.code);
-      lines.push('   Cor: ' + cor + ' | Tamanho: ' + entry.size + ' | Qtd: ' + entry.qty);
-      const link = productUrl(item);
-      if (link) lines.push('   Link: ' + link);
+      itemLines.push({
+        name: item.displayName,
+        category: item.categoryName,
+        code: item.code,
+        color: config.getColor ? config.getColor(entry.colorId).nome : entry.colorId,
+        size: entry.size,
+        qty: entry.qty,
+        link: productUrl(item)
+      });
+    });
+    if (!itemLines.length) return '';
+
+    const payload = {
+      clientName: client ? client.nome : '',
+      phone: client ? formatPhone(client.telefone) : '',
+      cep: String(cepValue || '').trim(),
+      notes: String(notesValue || '').trim(),
+      items: itemLines,
+      totalPieces: totalQty()
+    };
+    const m = SV.whatsappMessages;
+    if (m && typeof m.cart === 'function') return m.cart(payload);
+
+    const lines = ['*Olá, Se Vira! Quero finalizar meu pedido:*', ''];
+    if (payload.clientName) lines.push('*Cliente:* ' + payload.clientName);
+    if (payload.phone) lines.push('*Telefone:* ' + payload.phone);
+    if (payload.clientName || payload.phone) lines.push('');
+    lines.push('*Itens:*');
+    itemLines.forEach(function (it, index) {
+      lines.push(index + 1 + '. *' + it.name + '* — ' + it.category);
+      lines.push('   Código: ' + it.code);
+      lines.push('   Cor: ' + it.color + ' | Tamanho: ' + it.size + ' | Qtd: ' + it.qty);
+      if (it.link) lines.push('   Link: ' + it.link);
       lines.push('');
     });
-
-    if (!index) return '';
-    lines.push('*Total de peças:* ' + totalQty());
-    const cep = String(cepValue || '').trim();
-    if (cep) lines.push('*CEP para frete:* ' + cep);
-    const notes = String(notesValue || '').trim();
-    if (notes) lines.push('*Observações:* ' + notes);
+    lines.push('*Total de peças:* ' + payload.totalPieces);
+    if (payload.cep) lines.push('*CEP para frete:* ' + payload.cep);
+    if (payload.notes) lines.push('*Observações:* ' + payload.notes);
     lines.push('', 'Pode confirmar valores, frete e prazo?');
-
-    return lines
-      .join('\n')
-      .replace(/\n{3,}/g, '\n\n')
-      .trim();
+    return lines.join('\n').replace(/\n{3,}/g, '\n\n').trim();
   }
 
   function checkoutUrl() {
