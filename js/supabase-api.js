@@ -61,16 +61,24 @@
     }
 
     if (!res.ok) {
-      const message =
-        (data && (data.message || data.error)) ||
+      const rawMessage = data && (data.message || data.error);
+      const functionMissing =
+        res.status === 404 && /requested function was not found/i.test(String(rawMessage || ''));
+      let message =
+        rawMessage ||
         (res.status === 404
           ? 'Serviço não encontrado no servidor.'
           : res.status === 410
             ? 'Este link expirou.'
             : 'Não foi possível concluir a operação. Tente novamente.');
+      let code = (data && (data.code || data.error)) || 'HTTP_' + res.status;
+      if (functionMissing) {
+        message = 'O serviço do site ainda não foi ativado no servidor.';
+        code = 'FUNCTION_NOT_FOUND';
+      }
       const err = new Error(message);
       err.status = res.status;
-      err.code = (data && (data.code || data.error)) || 'HTTP_' + res.status;
+      err.code = code;
       throw err;
     }
 

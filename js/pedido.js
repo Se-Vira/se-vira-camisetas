@@ -131,6 +131,12 @@
           'Os pedidos personalizados ficam disponíveis por 30 dias. Solicite um novo envio pelo WhatsApp.',
           false
         );
+      } else if (code === 'FUNCTION_NOT_FOUND' || code === 'NOT_CONFIGURED') {
+        showError(
+          'Visualização ainda não ativada',
+          'O serviço de pedidos personalizados ainda não foi ativado neste site. Fale com a Se Vira pelo WhatsApp.',
+          false
+        );
       } else if (status === 404 || code === 'NOT_FOUND') {
         showError(
           'Pedido não encontrado',
