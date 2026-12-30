@@ -23,7 +23,7 @@
     if (window.SV && window.SV.order && typeof window.SV.order.genericUrl === 'function') {
       return window.SV.order.genericUrl();
     }
-    return 'https://wa.me/551999999999999';
+    return 'https://wa.me/5519999692598';
   }
 
   function whatsappLink(content, className) {

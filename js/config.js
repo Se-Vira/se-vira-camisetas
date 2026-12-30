@@ -10,7 +10,7 @@
 
   const config = {
     brand: 'Se Vira',
-    whatsapp: '551999999999999',
+    whatsapp: '5519999692598',
     colors: [
       { id: 'branco', nome: 'Branco', hex: '#f4f2ee', dark: false },
       { id: 'preto', nome: 'Preto', hex: '#121212', dark: true }

@@ -277,7 +277,7 @@
     const url =
       order && typeof order.productUrl === 'function'
         ? order.productUrl(gallery.item, state.color)
-        : 'https://wa.me/551999999999999';
+        : 'https://wa.me/5519999692598';
     els.orderWhatsapp.setAttribute('href', url);
     if (order && typeof order.productMessage === 'function' && els.orderWhatsapp) {
       els.orderWhatsapp.setAttribute(

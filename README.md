@@ -20,7 +20,7 @@ O menu principal tem **Início, Catálogo, Personalizar e Sobre**, além do CTA 
 Tudo que costuma mudar fica centralizado em `js/config.js`:
 
 ```js
-whatsapp: '551999999999999',
+whatsapp: '5519999692598', // +55 19 99969-2598
 colors: [
   { id: 'branco', nome: 'Branco', hex: '#f4f2ee', dark: false },
   { id: 'preto', nome: 'Preto', hex: '#121212', dark: true }
@@ -142,11 +142,11 @@ Arquivos que **não** devem ir para o repositório: `tools/` de desenvolvimento 
 
 Para simular exatamente o endereço publicado, sirva a pasta acima montada em `/se-vira-camisetas/` (por exemplo, com um servidor local que mapeie esse prefixo) e abra `http://localhost:PORTA/se-vira-camisetas/`. Todos os links internos são relativos e funcionam nesse subpath e também em `file://`.
 
-> **Antes de divulgar:** confirme o número real do WhatsApp. Hoje o valor `551999999999999` está em `js/config.js`; se mudar, atualize também os links estáticos de fallback (`<noscript>`/âncoras sem JS) e o README. O mesmo vale para `canonical`/`og:url`/`og:image`/`sitemap.xml` caso um domínio próprio seja configurado no futuro.
+> **WhatsApp configurado:** +55 19 99969-2598 (`5519999692598`), em `js/config.js` e nos links estáticos de fallback. Se o número mudar, atualize `js/config.js`, os fallbacks (`<noscript>`/âncoras sem JS) e o README. O mesmo vale para `canonical`/`og:url`/`og:image`/`sitemap.xml` caso um domínio próprio seja configurado no futuro.
 
 ## Observações
 
 - O catálogo não possui preços, tamanhos ou estoque; esses dados são combinados no WhatsApp.
 - As cores disponíveis no site são somente Branco e Preto (ajustáveis em `js/config.js`).
 - O layout exportado inclui fundo neutro, camiseta e foto; as guias tracejadas e o placeholder aparecem apenas na prévia.
-- O número `551999999999999` está centralizado em `js/config.js`; links estáticos de fallback (ex.: `<noscript>`) também o utilizam.
+- O número `5519999692598` (+55 19 99969-2598) está centralizado em `js/config.js`; links estáticos de fallback (ex.: `<noscript>`) também o utilizam.
