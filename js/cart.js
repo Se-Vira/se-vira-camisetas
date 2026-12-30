@@ -89,7 +89,7 @@
 
   function totalQty() {
     return items.reduce(function (sum, item) {
-      return sum + item.qty;
+      return product(item.productId) ? sum + item.qty : sum;
     }, 0);
   }
 

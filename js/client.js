@@ -104,12 +104,11 @@
   function validBirthDate(value) {
     const raw = String(value || '').trim();
     if (!/^\d{4}-\d{2}-\d{2}$/.test(raw)) return false;
-    const date = new Date(raw + 'T00:00:00');
+    const date = new Date(raw + 'T00:00:00Z');
     if (Number.isNaN(date.getTime())) return false;
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
-    if (date.getTime() > today.getTime()) return false;
-    return date.getFullYear() >= 1900;
+    if (date.toISOString().slice(0, 10) !== raw) return false;
+    if (date.getTime() > Date.now()) return false;
+    return date.getUTCFullYear() >= 1900;
   }
 
   function normalizeClient(raw) {
@@ -184,7 +183,7 @@
       '</div>' +
       '<label class="client-gate__consent" data-gate-consent-wrap>' +
       '<input type="checkbox" name="consent" required>' +
-      '<span>Concordo em salvar meus dados para atendimento e histórico de visitas, conforme o aviso de privacidade.</span>' +
+      '<span>Concordo em salvar meus dados para atendimento e histórico de visitas, conforme o <a href="sobre.html#privacidade" target="_blank" rel="noopener">aviso de privacidade</a>.</span>' +
       '</label>' +
       '<p class="form-error" data-gate-error role="alert" hidden></p>' +
       '<button type="submit" class="btn btn--primary btn--lg btn--block" data-gate-submit>Entrar no catálogo</button>' +
@@ -548,8 +547,7 @@
     const page = document.body.getAttribute('data-page') || 'site';
     if (page === 'catalog' && !client) {
       readyPromise = requireClient();
-      // a visita anônima é registrada antes do cadastro; o registro também grava uma visita
-      recordVisit(page);
+      // a visita deste carregamento é gravada junto com o cadastro (action registrar)
     } else {
       readyPromise = Promise.resolve(getClient());
       recordVisit(page);

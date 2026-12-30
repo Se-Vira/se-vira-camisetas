@@ -35,7 +35,19 @@
     }
     const s = settings();
     const url = baseUrl() + '/functions/v1/' + encodeURIComponent(functionName(name));
+    const controller = typeof AbortController === 'function' ? new AbortController() : null;
+    let timer = null;
+    if (controller) {
+      timer = window.setTimeout(function () {
+        try {
+          controller.abort();
+        } catch (err) {
+          /* ignora */
+        }
+      }, 12000);
+    }
     let res;
+    let text = '';
     try {
       res = await fetch(url, {
         method: 'POST',
@@ -44,16 +56,21 @@
           apikey: s.publishableKey,
           Authorization: 'Bearer ' + s.publishableKey
         },
-        body: JSON.stringify(payload || {})
+        body: JSON.stringify(payload || {}),
+        signal: controller ? controller.signal : undefined
       });
+      text = await res.text();
     } catch (networkErr) {
-      const err = new Error('Não foi possível conectar ao servidor. Verifique sua internet e tente novamente.');
-      err.code = 'NETWORK';
+      const err =
+        networkErr && networkErr.name === 'AbortError'
+          ? Object.assign(new Error('O servidor demorou para responder. Tente novamente.'), { code: 'TIMEOUT' })
+          : Object.assign(new Error('Não foi possível conectar ao servidor. Verifique sua internet e tente novamente.'), { code: 'NETWORK' });
       throw err;
+    } finally {
+      if (timer) window.clearTimeout(timer);
     }
 
     let data = null;
-    const text = await res.text();
     try {
       data = text ? JSON.parse(text) : null;
     } catch (err) {

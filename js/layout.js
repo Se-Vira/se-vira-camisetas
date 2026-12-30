@@ -281,7 +281,8 @@
 
       menu.addEventListener('click', function (event) {
         const link = event.target.closest ? event.target.closest('a[href]') : null;
-        if (link) closeMenu(false);
+        const greeting = event.target.closest ? event.target.closest('[data-client-greeting]') : null;
+        if (link || greeting) closeMenu(false);
       });
 
       document.addEventListener('click', function (event) {
