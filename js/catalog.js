@@ -108,6 +108,10 @@
       image: images[0] || '',
       imageCount: images.length,
       createdAt: item.createdAt || '',
+      updatedAt: item.updatedAt || '',
+      description: typeof item.description === 'string' ? item.description : '',
+      characteristics: Array.isArray(item.characteristics) ? item.characteristics : [],
+      featured: item.featured === true ? true : item.featured === false ? false : null,
       createdTs: createdTs,
       index: index,
       code: id.slice(0, 6),
@@ -202,22 +206,31 @@
     const count = limit || FEATURED_IDS.length;
     const picked = [];
     const seen = {};
+    function pick(item) {
+      if (!item || seen[item.id] || picked.length >= count) return;
+      seen[item.id] = true;
+      picked.push(item);
+    }
+
+    // 1) Destaques explícitos definidos pelo software (ordem do catálogo)
+    items.forEach(function (item) {
+      if (item.featured === true) pick(item);
+    });
+
+    // 2) Destaques legados (mantidos, exceto os marcados featured:false)
     FEATURED_IDS.forEach(function (id) {
       const item = itemById[id];
-      if (item && !seen[item.id]) {
-        seen[item.id] = true;
-        picked.push(item);
-      }
+      if (item && item.featured !== false) pick(item);
     });
+
+    // 3) Preenche com recentes que não foram excluídos explicitamente
     if (picked.length < count) {
       const recent = items.slice().sort(compareRecent);
       for (let i = 0; i < recent.length && picked.length < count; i++) {
-        if (!seen[recent[i].id]) {
-          seen[recent[i].id] = true;
-          picked.push(recent[i]);
-        }
+        if (recent[i].featured !== false) pick(recent[i]);
       }
     }
+
     return picked.slice(0, count);
   }
 

@@ -30,14 +30,19 @@
   <link rel="stylesheet" href="css/pages.css">
   <link rel="stylesheet" href="css/enhancements.css">
   <link rel="stylesheet" href="css/store.css">
+  <link rel="stylesheet" href="css/commerce.css">
   <link rel="stylesheet" href="css/mobile.css">
   <script>document.documentElement.classList.add('js');</script>
   <script defer src="data/catalog-data.js"></script>
   <script defer src="js/config.js"></script>
   <script defer src="js/order.js"></script>
+  <script defer src="js/supabase-api.js"></script>
+  <script defer src="js/product-info.js"></script>
   <script defer src="js/catalog.js"></script>
-  <script defer src="js/layout.js"></script>
   <script defer src="js/ui.js"></script>
+  <script defer src="js/client.js"></script>
+  <script defer src="js/cart.js"></script>
+  <script defer src="js/layout.js"></script>
   <script defer src="js/effects.js"></script>
   <script defer src="js/catalogo.js"></script>
 </head>
@@ -63,8 +68,9 @@
       <div class="wrap catalog-head__inner">
         <div class="catalog-head__main">
           <p class="eyebrow"><span class="eyebrow__dot" aria-hidden="true"></span>Catálogo de estampas</p>
+          <p class="catalog-head__greeting" data-client-greeting-inline hidden></p>
           <h1 class="catalog-head__title" id="catalog-title">Catálogo</h1>
-          <p class="catalog-head__sub">Escolha uma estampa, defina a cor e envie o pedido pelo WhatsApp.</p>
+          <p class="catalog-head__sub">Escolha uma estampa, defina cor, tamanho e quantidade — e finalize pelo WhatsApp.</p>
         </div>
         <p class="catalog-head__total">
           <strong data-total-items>117</strong> estampas
@@ -158,29 +164,83 @@
       </div>
 
       <div class="stamp-dialog__info">
+        <button type="button" class="stamp-sheet__handle" data-sheet-toggle aria-expanded="false" aria-label="Expandir detalhes">
+          <span aria-hidden="true"></span>
+        </button>
+
         <div class="stamp-dialog__topline">
           <span class="badge badge--accent" data-dialog-category></span>
           <span class="stamp-dialog__meta">Código <strong data-dialog-code></strong> · <span data-dialog-photos></span></span>
         </div>
         <h2 class="stamp-dialog__title" id="stamp-dialog-title" data-dialog-title></h2>
-        <p class="stamp-dialog__lead">Escolha a cor e envie o pedido pelo WhatsApp.</p>
+        <p class="stamp-dialog__lead">Escolha cor, tamanho e quantidade — e adicione ao carrinho.</p>
 
         <div class="order-colors">
           <span class="order-colors__label" id="order-color-label">Cor da camiseta</span>
           <div class="color-options" data-order-colors role="radiogroup" aria-labelledby="order-color-label"></div>
         </div>
 
+        <div class="order-sizes">
+          <div class="order-sizes__head">
+            <span class="order-colors__label" id="order-size-label">Tamanho</span>
+            <button type="button" class="size-guide-btn" data-size-guide-open>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h18v8H3z"/><path d="M7 8v3"/><path d="M11 8v4"/><path d="M15 8v3"/><path d="M19 8v3"/></svg>
+              Guia de medidas
+            </button>
+          </div>
+          <div class="size-options" data-order-sizes role="radiogroup" aria-labelledby="order-size-label">
+            <label class="size-option"><input class="sr-only" type="radio" name="stamp-size" value="P" checked><span>P</span></label>
+            <label class="size-option"><input class="sr-only" type="radio" name="stamp-size" value="M"><span>M</span></label>
+            <label class="size-option"><input class="sr-only" type="radio" name="stamp-size" value="G"><span>G</span></label>
+            <label class="size-option"><input class="sr-only" type="radio" name="stamp-size" value="GG"><span>GG</span></label>
+          </div>
+        </div>
+
+        <div class="order-buy">
+          <div class="qty-stepper" role="group" aria-label="Quantidade">
+            <button type="button" data-qty-dec aria-label="Diminuir quantidade" disabled>−</button>
+            <span data-qty-val aria-live="polite">1</span>
+            <button type="button" data-qty-inc aria-label="Aumentar quantidade">+</button>
+          </div>
+          <button type="button" class="btn btn--primary btn--lg btn--grow" data-add-to-cart>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1.2 12H6.2L5 8Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>
+            <span>Adicionar ao carrinho</span>
+          </button>
+        </div>
+
         <div class="stamp-dialog__actions">
-          <a class="btn btn--whatsapp btn--lg btn--block" data-order-whatsapp href="https://wa.me/5519999692598" target="_blank" rel="noopener noreferrer">
-            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2a9.9 9.9 0 0 0-8.5 15l-1.3 4.7 4.84-1.27A9.9 9.9 0 1 0 12.04 2Zm5.8 14.1c-.25.7-1.45 1.35-2 1.4-.52.07-1.16.1-1.87-.12a16.5 16.5 0 0 1-1.7-.63c-3-1.3-4.95-4.3-5.1-4.5-.15-.2-1.2-1.62-1.2-3.08 0-1.47.77-2.19 1.04-2.49.27-.3.6-.37.8-.37h.57c.18 0 .43-.07.67.5.25.6.84 2.06.91 2.2.08.15.12.33.02.53-.1.2-.15.32-.3.5-.14.17-.3.38-.44.51-.15.15-.3.31-.13.61.17.3.77 1.27 1.65 2.06 1.13 1.01 2.09 1.32 2.39 1.47.3.15.47.12.64-.07.18-.2.75-.87.95-1.17.2-.3.4-.25.67-.15.27.1 1.73.82 2.03.97.3.15.5.22.57.35.07.12.07.72-.17 1.42Z"/></svg>
-            <span>Pedir pelo WhatsApp</span>
-          </a>
           <a class="btn btn--outline btn--block" data-order-customize href="personalizar.html">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10" r="1.5"/><path d="m21 15-4.5-4.5L7 20"/></svg>
-            <span>Personalizar com minha foto</span>
+            <span class="btn-label--long">Personalizar com minha foto</span>
+            <span class="btn-label--short">Personalizar</span>
           </a>
         </div>
-        <p class="stamp-dialog__note">Valores, tamanhos e prazo combinados no WhatsApp.</p>
+        <a class="stamp-dialog__direct" data-order-whatsapp href="https://wa.me/5519999692598" target="_blank" rel="noopener noreferrer">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2a9.9 9.9 0 0 0-8.5 15l-1.3 4.7 4.84-1.27A9.9 9.9 0 1 0 12.04 2Zm5.8 14.1c-.25.7-1.45 1.35-2 1.4-.52.07-1.16.1-1.87-.12a16.5 16.5 0 0 1-1.7-.63c-3-1.3-4.95-4.3-5.1-4.5-.15-.2-1.2-1.62-1.2-3.08 0-1.47.77-2.19 1.04-2.49.27-.3.6-.37.8-.37h.57c.18 0 .43-.07.67.5.25.6.84 2.06.91 2.2.08.15.12.33.02.53-.1.2-.15.32-.3.5-.14.17-.3.38-.44.51-.15.15-.3.31-.13.61.17.3.77 1.27 1.65 2.06 1.13 1.01 2.09 1.32 2.39 1.47.3.15.47.12.64-.07.18-.2.75-.87.95-1.17.2-.3.4-.25.67-.15.27.1 1.73.82 2.03.97.3.15.5.22.57.35.07.12.07.72-.17 1.42Z"/></svg>
+          <span>Pedir só esta estampa pelo WhatsApp</span>
+        </a>
+        <p class="stamp-dialog__note">Valores, frete e prazo combinados no WhatsApp.</p>
+
+        <section class="product-info" aria-label="Informações do produto">
+          <div class="product-info__desc">
+            <h3 class="product-info__heading">Descrição e características</h3>
+            <p class="product-info__title" data-product-info-title>Camiseta Premium – 100% Algodão</p>
+            <p class="product-info__text" data-product-desc>Confeccionada em tecido 100% algodão, com fio penteado de alta qualidade, proporcionando maciez, conforto e durabilidade.</p>
+            <ul class="product-specs" data-product-specs></ul>
+          </div>
+          <details class="product-info__acc">
+            <summary>Frete e prazo de entrega</summary>
+            <p>Enviamos para todo o Brasil. Valor e prazo são calculados no atendimento pelo WhatsApp a partir do seu CEP. Frete grátis em compras acima de R$ 299.</p>
+          </details>
+          <details class="product-info__acc">
+            <summary>Trocas e devoluções</summary>
+            <p>Consulte as condições e orientações sobre trocas e devoluções no atendimento pelo WhatsApp.</p>
+          </details>
+          <details class="product-info__acc">
+            <summary>Pagamento</summary>
+            <p>Pix com desconto ou parcelamento com juros no cartão. Consulte as condições no atendimento pelo WhatsApp.</p>
+          </details>
+        </section>
 
         <div class="stamp-dialog__utils">
           <button type="button" class="icon-link" data-share>
@@ -204,6 +264,44 @@
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
           </button>
         </div>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog class="size-guide-dialog" id="size-guide-dialog" aria-labelledby="size-guide-title">
+    <div class="size-guide-dialog__panel">
+      <header class="size-guide-dialog__head">
+        <h2 id="size-guide-title">Guia de medidas</h2>
+        <button type="button" class="size-guide-dialog__close" data-size-guide-close aria-label="Fechar guia de medidas">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12"/><path d="M18 6 6 18"/></svg>
+        </button>
+      </header>
+      <div class="size-guide-dialog__body">
+        <h3 class="size-guide-dialog__subtitle">REGULAR (CM)</h3>
+        <div class="size-table-wrap">
+          <table class="size-table">
+            <thead><tr><th scope="col">Tamanho</th><th scope="col">Largura</th><th scope="col">Comprimento</th></tr></thead>
+            <tbody>
+              <tr><td>P</td><td>50</td><td>70</td></tr>
+              <tr><td>M</td><td>53</td><td>72</td></tr>
+              <tr><td>G</td><td>56</td><td>74</td></tr>
+              <tr><td>GG</td><td>59</td><td>76</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <h3 class="size-guide-dialog__subtitle">BABY LOOK (CM)</h3>
+        <div class="size-table-wrap">
+          <table class="size-table">
+            <thead><tr><th scope="col">Tamanho</th><th scope="col">Largura</th><th scope="col">Comprimento</th></tr></thead>
+            <tbody>
+              <tr><td>P</td><td>42</td><td>60</td></tr>
+              <tr><td>M</td><td>45</td><td>62</td></tr>
+              <tr><td>G</td><td>48</td><td>64</td></tr>
+              <tr><td>GG</td><td>51</td><td>66</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="size-guide-dialog__how">Como medir: estenda uma camiseta sua sobre uma superfície plana e meça a largura de axila a axila e o comprimento do ombro até a barra. Compare com a tabela. Variação de até 2 cm é normal.</p>
       </div>
     </div>
   </dialog>

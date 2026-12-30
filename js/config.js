@@ -16,10 +16,22 @@
       { id: 'preto', nome: 'Preto', hex: '#121212', dark: true }
     ],
     defaultColor: 'branco',
+    sizes: ['P', 'M', 'G', 'GG'],
+    defaultSize: 'P',
+    maxQty: 99,
     maxPhotoBytes: 15 * 1024 * 1024,
     acceptedImageTypes: ['image/jpeg', 'image/png', 'image/webp'],
     messages: {
       generic: 'Olá! Quero fazer um pedido no Se Vira.'
+    },
+    supabase: {
+      enabled: true,
+      url: 'https://tgtersyncqwmpkkdblkj.supabase.co',
+      publishableKey: 'sb_publishable_wgScB9kJ1uwpvTzGFmL25g_2g6fP--J',
+      functions: {
+        pedido: 'pedido',
+        cliente: 'cliente'
+      }
     }
   };
 

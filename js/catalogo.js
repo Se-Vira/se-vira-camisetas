@@ -13,18 +13,25 @@
   if (!catalog || !ui) return;
 
   const VIEW_KEY = 'se-vira:view';
+  const SIZES = config && Array.isArray(config.sizes) ? config.sizes : ['P', 'M', 'G', 'GG'];
+  const MAX_QTY = config && Number(config.maxQty) ? Number(config.maxQty) : 99;
   const state = {
     category: '',
     query: '',
     order: 'recentes',
     stampId: null,
     view: 'grid',
-    color: config ? config.defaultColor : 'branco'
+    color: config ? config.defaultColor : 'branco',
+    size: config && config.defaultSize ? config.defaultSize : 'P',
+    qty: 1,
+    sheetExpanded: false
   };
   const els = {};
   let filtered = [];
   let dialog = null;
+  let sizeGuideDialog = null;
   let modalOpen = false;
+  let sheetDrag = null;
   let originEl = null;
   let modalOriginStampId = null;
   let gallery = { item: null, index: 0, zoom: false };
@@ -274,17 +281,76 @@
 
   function updateOrderLink() {
     if (!gallery.item || !els.orderWhatsapp) return;
+    const extra = { size: state.size, qty: state.qty };
     const url =
       order && typeof order.productUrl === 'function'
-        ? order.productUrl(gallery.item, state.color)
+        ? order.productUrl(gallery.item, state.color, extra)
         : 'https://wa.me/5519999692598';
     els.orderWhatsapp.setAttribute('href', url);
     if (order && typeof order.productMessage === 'function' && els.orderWhatsapp) {
       els.orderWhatsapp.setAttribute(
         'aria-label',
-        'Pedir ' + gallery.item.displayName + ' no WhatsApp — cor ' + config.getColor(state.color).nome
+        'Pedir ' +
+          gallery.item.displayName +
+          ' no WhatsApp — cor ' +
+          config.getColor(state.color).nome +
+          ', tamanho ' +
+          state.size
       );
     }
+  }
+
+  function renderProductInfo(item) {
+    const info = SV.productInfo;
+    if (!info || !item) return;
+    if (els.productTitle) els.productTitle.textContent = info.INFO_TITLE;
+    if (els.productDesc) els.productDesc.textContent = info.getDescription(item);
+    if (els.productSpecs) {
+      const specs = info.getCharacteristics(item);
+      els.productSpecs.innerHTML = specs
+        .map(function (entry) {
+          return (
+            '<li><span class="product-specs__label">' +
+            ui.escapeHtml(entry.label) +
+            '</span><span class="product-specs__value">' +
+            ui.escapeHtml(entry.value) +
+            '</span></li>'
+          );
+        })
+        .join('');
+    }
+  }
+
+  function syncBuyControls() {
+    if (els.qtyVal) els.qtyVal.textContent = String(state.qty);
+    if (els.qtyDec) els.qtyDec.disabled = state.qty <= 1;
+    if (els.qtyInc) els.qtyInc.disabled = state.qty >= MAX_QTY;
+    if (els.orderSizes) {
+      const inputs = els.orderSizes.querySelectorAll('input[name="stamp-size"]');
+      Array.prototype.forEach.call(inputs, function (input) {
+        input.checked = input.value === state.size;
+      });
+    }
+  }
+
+  function setSheetExpanded(expanded) {
+    const next = !!expanded;
+    state.sheetExpanded = next;
+    if (dialog) dialog.classList.toggle('is-sheet-expanded', next);
+    if (els.sheetToggle) {
+      els.sheetToggle.setAttribute('aria-expanded', next ? 'true' : 'false');
+      els.sheetToggle.setAttribute('aria-label', next ? 'Recolher detalhes' : 'Expandir detalhes');
+    }
+  }
+
+  function resetBuyControls() {
+    state.color = config ? config.defaultColor : 'branco';
+    state.size = config && config.defaultSize ? config.defaultSize : SIZES[0];
+    state.qty = 1;
+    renderOrderColors();
+    syncBuyControls();
+    updateOrderLink();
+    setSheetExpanded(false);
   }
 
   function populateModal(item) {
@@ -298,9 +364,8 @@
         item.imageCount === 1 ? '1 foto' : item.imageCount + ' fotos';
     }
 
-    state.color = config ? config.defaultColor : 'branco';
-    renderOrderColors();
-    updateOrderLink();
+    renderProductInfo(item);
+    resetBuyControls();
 
     const count = item.images.length;
     if (els.galleryThumbs) {
@@ -389,6 +454,35 @@
   function toggleZoom() {
     if (!gallery.item || !gallery.item.images.length) return;
     setZoom(!gallery.zoom);
+  }
+
+  /* ---------- Guia de medidas ---------- */
+
+  function openSizeGuide() {
+    if (!sizeGuideDialog) return;
+    try {
+      if (typeof sizeGuideDialog.showModal === 'function') {
+        if (!sizeGuideDialog.open) sizeGuideDialog.showModal();
+      } else {
+        sizeGuideDialog.setAttribute('open', '');
+      }
+    } catch (err) {
+      sizeGuideDialog.setAttribute('open', '');
+    }
+  }
+
+  function closeSizeGuide() {
+    if (!sizeGuideDialog) return;
+    if (typeof sizeGuideDialog.close === 'function') {
+      try {
+        if (sizeGuideDialog.open) sizeGuideDialog.close();
+        else sizeGuideDialog.removeAttribute('open');
+      } catch (err) {
+        sizeGuideDialog.removeAttribute('open');
+      }
+    } else {
+      sizeGuideDialog.removeAttribute('open');
+    }
   }
 
   function updateMainImage(src, alt, animate) {
@@ -564,6 +658,8 @@
     if (!modalOpen) return;
     modalOpen = false;
     state.stampId = null;
+    closeSizeGuide();
+    setSheetExpanded(false);
     document.documentElement.classList.remove('modal-open');
 
     if (dialog && dialog.open) {
@@ -891,6 +987,95 @@
           updateOrderLink();
         });
       }
+
+      if (els.orderSizes) {
+        els.orderSizes.addEventListener('change', function (event) {
+          const input = event.target;
+          if (!input || input.name !== 'stamp-size') return;
+          const value = SIZES.indexOf(input.value) !== -1 ? input.value : SIZES[0];
+          state.size = value;
+          updateOrderLink();
+        });
+      }
+
+      if (els.qtyDec) {
+        els.qtyDec.addEventListener('click', function () {
+          state.qty = Math.max(1, state.qty - 1);
+          syncBuyControls();
+          updateOrderLink();
+        });
+      }
+      if (els.qtyInc) {
+        els.qtyInc.addEventListener('click', function () {
+          state.qty = Math.min(MAX_QTY, state.qty + 1);
+          syncBuyControls();
+          updateOrderLink();
+        });
+      }
+
+      if (els.addToCart) {
+        els.addToCart.addEventListener('click', function () {
+          if (!gallery.item) return;
+          if (!SV.cart || typeof SV.cart.add !== 'function') {
+            ui.toast('Carrinho indisponível neste navegador.');
+            return;
+          }
+          const added = SV.cart.add({
+            productId: gallery.item.id,
+            colorId: state.color,
+            size: state.size,
+            qty: state.qty
+          });
+          if (added) {
+            state.qty = 1;
+            syncBuyControls();
+            updateOrderLink();
+          }
+        });
+      }
+
+      if (els.sizeGuideOpen) {
+        els.sizeGuideOpen.addEventListener('click', openSizeGuide);
+      }
+
+      if (els.sheetToggle) {
+        els.sheetToggle.addEventListener('click', function () {
+          setSheetExpanded(!state.sheetExpanded);
+        });
+        els.sheetToggle.addEventListener('pointerdown', function (event) {
+          if (event.pointerType === 'mouse' && event.button !== 0) return;
+          sheetDrag = { y: event.clientY, pointerId: event.pointerId };
+          try {
+            els.sheetToggle.setPointerCapture(event.pointerId);
+          } catch (err) {
+            /* ignora */
+          }
+        });
+        els.sheetToggle.addEventListener('pointermove', function (event) {
+          if (!sheetDrag || event.pointerId !== sheetDrag.pointerId) return;
+          const dy = event.clientY - sheetDrag.y;
+          if (Math.abs(dy) < 26) return;
+          setSheetExpanded(dy < 0);
+          sheetDrag = null;
+        });
+        const endSheetDrag = function () {
+          sheetDrag = null;
+        };
+        els.sheetToggle.addEventListener('pointerup', endSheetDrag);
+        els.sheetToggle.addEventListener('pointercancel', endSheetDrag);
+      }
+    }
+
+    if (sizeGuideDialog) {
+      const closeBtn = sizeGuideDialog.querySelector('[data-size-guide-close]');
+      if (closeBtn) closeBtn.addEventListener('click', closeSizeGuide);
+      sizeGuideDialog.addEventListener('click', function (event) {
+        if (event.target === sizeGuideDialog) closeSizeGuide();
+      });
+      sizeGuideDialog.addEventListener('cancel', function (event) {
+        event.preventDefault();
+        closeSizeGuide();
+      });
     }
 
     document.addEventListener('keydown', function (event) {
@@ -934,6 +1119,7 @@
     els.totalImages = document.querySelector('[data-total-images]');
     els.viewBtns = document.querySelectorAll('[data-view-btn]');
     dialog = document.getElementById('stamp-dialog');
+    sizeGuideDialog = document.getElementById('size-guide-dialog');
 
     if (els.totalItems) els.totalItems.textContent = String(catalog.stats.items);
     if (els.totalImages) els.totalImages.textContent = String(catalog.stats.images);
@@ -960,8 +1146,18 @@
       els.dialogPosition = dialog.querySelector('[data-dialog-position]');
       els.zoomBtn = dialog.querySelector('[data-gallery-zoom]');
       els.orderColors = dialog.querySelector('[data-order-colors]');
+      els.orderSizes = dialog.querySelector('[data-order-sizes]');
       els.orderWhatsapp = dialog.querySelector('[data-order-whatsapp]');
       els.orderCustomize = dialog.querySelector('[data-order-customize]');
+      els.qtyDec = dialog.querySelector('[data-qty-dec]');
+      els.qtyVal = dialog.querySelector('[data-qty-val]');
+      els.qtyInc = dialog.querySelector('[data-qty-inc]');
+      els.addToCart = dialog.querySelector('[data-add-to-cart]');
+      els.sizeGuideOpen = dialog.querySelector('[data-size-guide-open]');
+      els.sheetToggle = dialog.querySelector('[data-sheet-toggle]');
+      els.productTitle = dialog.querySelector('[data-product-info-title]');
+      els.productDesc = dialog.querySelector('[data-product-desc]');
+      els.productSpecs = dialog.querySelector('[data-product-specs]');
     }
 
     state.view = readView();
@@ -985,24 +1181,25 @@
 
     applyAndSync(null, { animate: false });
 
-    if (initial.stamp) {
-      const deepItem = catalog.getItemById(initial.stamp);
-      if (deepItem) {
-        openModal(deepItem, { updateUrl: false, origin: null });
-      } else {
-        ui.toast('Estampa não encontrada');
+    const gate = SV.client && typeof SV.client.whenReady === 'function' ? SV.client.whenReady() : Promise.resolve();
+    gate.then(function () {
+      if (initial.stamp) {
+        const deepItem = catalog.getItemById(initial.stamp);
+        if (deepItem) {
+          openModal(deepItem, { updateUrl: false, origin: null });
+        } else {
+          ui.toast('Estampa não encontrada');
+        }
       }
-    }
-
-    if (window.location.search) writeUrl('replace');
-
-    if (focusSearchOnLoad && !initial.stamp && els.search) {
-      try {
-        els.search.focus({ preventScroll: false });
-      } catch (err) {
-        els.search.focus();
+      if (window.location.search) writeUrl('replace');
+      if (focusSearchOnLoad && !initial.stamp && els.search) {
+        try {
+          els.search.focus({ preventScroll: false });
+        } catch (err) {
+          els.search.focus();
+        }
       }
-    }
+    });
   }
 
   ready(init);

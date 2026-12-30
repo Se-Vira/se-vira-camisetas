@@ -124,6 +124,8 @@
 
   function invalidateResult() {
     if (els.result) els.result.hidden = true;
+    if (els.sbResult) els.sbResult.hidden = true;
+    state.sbResult = null;
   }
 
   function photoDescriptor() {
@@ -202,7 +204,9 @@
     if (els.fileName) els.fileName.textContent = state.photoName;
     if (els.sendHint) {
       els.sendHint.textContent = hasPhoto
-        ? 'O layout é gerado na hora e enviado junto com sua foto.'
+        ? SV.supabaseOrder && SV.supabaseOrder.isEnabled()
+          ? 'O layout e a foto são salvos com segurança; você só confirma o envio no WhatsApp.'
+          : 'O layout é gerado na hora e enviado junto com sua foto.'
         : 'Envie uma foto para liberar o envio.';
     }
     if (els.scale && els.scaleOutput) {
@@ -215,10 +219,18 @@
     }
   }
 
-  function setBusy(busy) {
+  function setBusy(busy, label) {
     state.busy = !!busy;
-    if (els.sendLabel) els.sendLabel.textContent = state.busy ? 'Preparando layout...' : 'Enviar pedido no WhatsApp';
+    if (els.sendLabel) {
+      els.sendLabel.textContent = state.busy
+        ? label || 'Preparando layout...'
+        : 'Enviar pedido no WhatsApp';
+    }
     updateUI();
+  }
+
+  function setSendLabel(label) {
+    if (els.sendLabel && state.busy) els.sendLabel.textContent = label;
   }
 
   function resetView() {
@@ -344,6 +356,8 @@
   function showFallback(url, message, fileName) {
     if (!els.result) return;
     state.resultMessage = message;
+    if (els.sbResult) els.sbResult.hidden = true;
+    if (els.sendManual) els.sendManual.hidden = true;
     if (els.resultWa) els.resultWa.setAttribute('href', url);
     if (els.resultFile) els.resultFile.textContent = fileName;
     els.result.hidden = false;
@@ -357,10 +371,87 @@
     }
   }
 
-  async function handleSend() {
+  function showSupabaseResult(result) {
+    if (!els.sbResult) return;
+    if (els.sbWa) els.sbWa.setAttribute('href', result.waUrl || '#');
+    if (els.sbLink) els.sbLink.setAttribute('href', result.pedidoUrl || '#');
+    if (els.result) els.result.hidden = true;
+    els.sbResult.hidden = false;
+    if (els.sendManual) els.sendManual.hidden = true;
+    try {
+      els.sbResult.scrollIntoView({
+        behavior: ui.prefersReduced() ? 'auto' : 'smooth',
+        block: 'nearest'
+      });
+    } catch (err) {
+      /* ignora */
+    }
+  }
+
+  function copySupabaseMessage() {
+    const message =
+      state.sbResult && state.sbResult.message
+        ? state.sbResult.message
+        : order.customMessage(state.colorId, state.photoName);
+    order.copyMessage(message).then(function (ok) {
+      if (ok) {
+        ui.toast('Mensagem copiada.');
+      } else {
+        try {
+          window.prompt('Copie a mensagem para o WhatsApp:', message);
+        } catch (err) {
+          ui.toast(message);
+        }
+      }
+    });
+  }
+
+  async function handleSupabaseSend() {
     if (!state.photoHref || state.busy) return;
     showError('');
-    setBusy(true);
+    invalidateResult();
+    setBusy(true, 'Gerando layout...');
+    try {
+      const layout = await exportLayout();
+      const color = config.getColor(state.colorId);
+      setSendLabel('Preparando envio...');
+      const result = await SV.supabaseOrder.createOrder({
+        layoutBlob: layout.blob,
+        layoutFileName: layout.fileName,
+        photoFile: state.photoFile,
+        colorId: color.id,
+        photoName: state.photoName,
+        onProgress: function (ev) {
+          if (!ev) return;
+          if (ev.stage === 'iniciando') setSendLabel('Preparando envio...');
+          else if (ev.stage === 'enviando') {
+            const pct = Math.round(Math.max(0, Math.min(1, ev.percent || 0)) * 100);
+            setSendLabel('Enviando arquivos... ' + pct + '%');
+          } else if (ev.stage === 'finalizando') setSendLabel('Preparando link...');
+          else setSendLabel('Quase pronto...');
+        }
+      });
+      state.sbResult = result;
+      state.resultMessage = result.message;
+      showSupabaseResult(result);
+      ui.toast('Pedido pronto. Abra o WhatsApp para enviar.');
+    } catch (err) {
+      const message =
+        err && err.message
+          ? err.message
+          : 'Não foi possível enviar os arquivos para o servidor.';
+      showError(message + ' Tente novamente ou use o envio manual.');
+      if (els.sendManual) els.sendManual.hidden = false;
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function handleLegacySend() {
+    if (!state.photoHref || state.busy) return;
+    showError('');
+    if (els.sbResult) els.sbResult.hidden = true;
+    setBusy(true, 'Preparando layout...');
     try {
       const layout = await exportLayout();
       const color = config.getColor(state.colorId);
@@ -393,6 +484,16 @@
     } finally {
       setBusy(false);
     }
+  }
+
+  function handleSend() {
+    if (SV.supabaseOrder && SV.supabaseOrder.isEnabled()) return handleSupabaseSend();
+    return handleLegacySend();
+  }
+
+  function handleManualSend() {
+    if (state.busy || !state.photoHref) return;
+    return handleLegacySend();
   }
 
   async function handleDownloadAgain() {
@@ -508,6 +609,12 @@
     els.resultFile = document.querySelector('[data-result-file]');
     els.resultDownload = document.querySelector('[data-result-download]');
     els.copyMessage = document.querySelector('[data-copy-message]');
+    els.sbResult = document.querySelector('[data-sb-result]');
+    els.sbWa = document.querySelector('[data-sb-wa]');
+    els.sbLink = document.querySelector('[data-sb-link]');
+    els.sbCopy = document.querySelector('[data-sb-copy]');
+    els.sbManual = document.querySelector('[data-sb-manual]');
+    els.sendManual = document.querySelector('[data-send-manual]');
 
     if (!els.preview || !els.colorOptions || !els.photoInput) return;
 
@@ -586,6 +693,9 @@
     if (els.sendBtn) els.sendBtn.addEventListener('click', handleSend);
     if (els.resultDownload) els.resultDownload.addEventListener('click', handleDownloadAgain);
     if (els.copyMessage) els.copyMessage.addEventListener('click', copyResultMessage);
+    if (els.sendManual) els.sendManual.addEventListener('click', handleManualSend);
+    if (els.sbCopy) els.sbCopy.addEventListener('click', copySupabaseMessage);
+    if (els.sbManual) els.sbManual.addEventListener('click', handleManualSend);
 
     els.preview.addEventListener('pointerdown', onPointerDown);
     els.preview.addEventListener('pointermove', onPointerMove);

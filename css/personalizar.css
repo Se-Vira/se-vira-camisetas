@@ -416,6 +416,31 @@
   opacity: 1;
 }
 
+.customize-manual {
+  align-self: center;
+  padding: 4px 2px;
+  border: 0;
+  background: transparent;
+  color: #ffffff;
+  font-family: var(--font-body);
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  opacity: 0.78;
+  cursor: pointer;
+}
+
+.customize-manual:hover {
+  color: var(--accent);
+  opacity: 1;
+}
+
+.send-fallback--supabase {
+  border-color: rgba(37, 211, 102, 0.45);
+  background: linear-gradient(135deg, #f4fff8, #ffffff 70%);
+}
+
 /* Fallback de envio (modo compartilhar indisponível) */
 
 .send-fallback {

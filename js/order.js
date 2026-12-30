@@ -51,7 +51,8 @@
     }
   }
 
-  function productMessage(item, colorId) {
+  function productMessage(item, colorId, extra) {
+    const opts = extra || {};
     const cor = colorName(colorId || config.defaultColor);
     const link = publicLink('catalogo.html', { estampa: item.id });
     const lines = [
@@ -61,6 +62,8 @@
       '• Categoria: ' + clean(item.categoryName),
       '• Cor: ' + cor
     ];
+    if (opts.size) lines.push('• Tamanho: ' + clean(opts.size));
+    if (opts.qty && Number(opts.qty) > 1) lines.push('• Quantidade: ' + Number(opts.qty));
     if (link) lines.push('Link: ' + link);
     return lines.join('\n');
   }
@@ -78,8 +81,8 @@
     return lines.join('\n');
   }
 
-  function productUrl(item, colorId) {
-    return waUrl(productMessage(item, colorId));
+  function productUrl(item, colorId, extra) {
+    return waUrl(productMessage(item, colorId, extra));
   }
 
   function customUrl(colorId, photoName) {

@@ -15,6 +15,9 @@
   const ICON_ARROW =
     '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>';
 
+  const ICON_CART =
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1.2 12H6.2L5 8Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>';
+
   const ICON_WHATSAPP =
     (window.SV && window.SV.order && window.SV.order.icon) ||
     '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2a9.9 9.9 0 0 0-8.5 15l-1.3 4.7 4.84-1.27A9.9 9.9 0 1 0 12.04 2Zm5.8 14.1c-.25.7-1.45 1.35-2 1.4-.52.07-1.16.1-1.87-.12a16.5 16.5 0 0 1-1.7-.63c-3-1.3-4.95-4.3-5.1-4.5-.15-.2-1.2-1.62-1.2-3.08 0-1.47.77-2.19 1.04-2.49.27-.3.6-.37.8-.37h.57c.18 0 .43-.07.67.5.25.6.84 2.06.91 2.2.08.15.12.33.02.53-.1.2-.15.32-.3.5-.14.17-.3.38-.44.51-.15.15-.3.31-.13.61.17.3.77 1.27 1.65 2.06 1.13 1.01 2.09 1.32 2.39 1.47.3.15.47.12.64-.07.18-.2.75-.87.95-1.17.2-.3.4-.25.67-.15.27.1 1.73.82 2.03.97.3.15.5.22.57.35.07.12.07.72-.17 1.42Z"/></svg>';
@@ -80,6 +83,13 @@
       navLinksHtml('nav-link', false) +
       '</nav>' +
       '<div class="site-header__actions">' +
+      '<button type="button" class="client-chip" data-client-greeting hidden title="Ver ou editar meus dados">' +
+      '<span class="client-chip__hello">Olá,</span> <span data-greeting-text></span>' +
+      '</button>' +
+      '<button type="button" class="header-cart" data-cart-open aria-label="Abrir carrinho">' +
+      ICON_CART +
+      '<span class="header-cart__badge" data-cart-count hidden>0</span>' +
+      '</button>' +
       whatsappLink(
         ICON_WHATSAPP + '<span>Pedir no WhatsApp</span>',
         'btn btn--whatsapp btn--sm site-header__cta'
@@ -96,6 +106,10 @@
 
   function mobileMenuHtml() {
     return (
+      '<button type="button" class="mobile-menu__client" data-client-greeting hidden title="Ver ou editar meus dados">' +
+      '<span class="mobile-menu__client-dot" aria-hidden="true"></span>' +
+      '<span class="mobile-menu__client-text"><span data-greeting-text></span><small>Ver meus dados</small></span>' +
+      '</button>' +
       '<nav class="mobile-menu__nav" aria-label="Menu móvel">' +
       navLinksHtml('mobile-menu__link', true) +
       '</nav>' +
@@ -103,7 +117,7 @@
         ICON_WHATSAPP + '<span>Pedir no WhatsApp</span>',
         'btn btn--whatsapp mobile-menu__cta'
       ) +
-      '<p class="mobile-menu__note">Escolha sua estampa ou personalize com sua foto. O atendimento é pelo WhatsApp.</p>'
+      '<p class="mobile-menu__note">Monte seu carrinho e finalize o pedido pelo WhatsApp.</p>'
     );
   }
 
@@ -350,6 +364,8 @@
       const yearEl = footer.querySelector('[data-year]');
       if (yearEl) yearEl.textContent = String(new Date().getFullYear());
     }
+
+    document.dispatchEvent(new CustomEvent('sv:layout'));
   }
 
   if (document.readyState === 'loading') {

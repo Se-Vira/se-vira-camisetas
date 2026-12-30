@@ -1,0 +1,432 @@
+/* ==========================================================================
+   Se Vira — Página de visualização do pedido personalizado
+   ========================================================================== */
+
+.pedido-page {
+  min-height: 100dvh;
+  margin: 0;
+  background:
+    radial-gradient(46% 50% at 88% 0%, rgba(255, 106, 0, 0.12), transparent 68%),
+    var(--surface, #f4f2ee);
+  color: var(--ink);
+  font-family: var(--font-body);
+}
+
+.pedido-shell {
+  width: min(1080px, calc(100% - 32px));
+  margin: 0 auto;
+  padding: 22px 0 calc(48px + env(safe-area-inset-bottom));
+}
+
+.pedido-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  margin-bottom: 26px;
+}
+
+.pedido-brand {
+  display: inline-flex;
+  align-items: center;
+  padding: 7px 13px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 14px;
+  background: #000000;
+}
+
+.pedido-brand img {
+  display: block;
+  width: auto;
+  height: 38px;
+}
+
+.pedido-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 7px 12px;
+  border: 1px solid var(--line, #e5e0da);
+  border-radius: var(--radius-pill, 999px);
+  background: var(--paper, #fff);
+  color: var(--ink);
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.pedido-back svg {
+  width: 15px;
+  height: 15px;
+}
+
+.pedido-back:hover {
+  border-color: var(--ink);
+}
+
+.pedido-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 56px 24px;
+  border: 1px solid var(--line, #e5e0da);
+  border-radius: 24px;
+  background: var(--paper, #fff);
+  text-align: center;
+}
+
+.pedido-state h1 {
+  margin: 4px 0 0;
+  font-family: var(--font-display);
+  font-size: clamp(1.5rem, 4vw, 2.2rem);
+  font-weight: 900;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+}
+
+.pedido-state p {
+  max-width: 46ch;
+  margin: 0;
+  color: var(--muted, #626262);
+  font-size: 0.9rem;
+  line-height: 1.55;
+}
+
+.pedido-spinner {
+  width: 42px;
+  height: 42px;
+  border: 4px solid var(--line, #e5e0da);
+  border-top-color: var(--accent, #ff6a00);
+  border-radius: 50%;
+  animation: pedido-spin 0.9s linear infinite;
+}
+
+@keyframes pedido-spin {
+  to { transform: rotate(360deg); }
+}
+
+.pedido-skeleton {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  width: min(680px, 100%);
+  margin-top: 18px;
+}
+
+.pedido-skeleton span {
+  display: block;
+  aspect-ratio: 4 / 5;
+  border-radius: 18px;
+  background: linear-gradient(100deg, #f0ede8 20%, #faf8f5 40%, #f0ede8 60%);
+  background-size: 220% 100%;
+  animation: pedido-shimmer 1.4s linear infinite;
+}
+
+@keyframes pedido-shimmer {
+  to { background-position: -220% 0; }
+}
+
+.pedido-state__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  background: var(--accent-soft, #fff3ea);
+  color: var(--accent-text, #c75100);
+}
+
+.pedido-state__icon svg {
+  width: 28px;
+  height: 28px;
+}
+
+.pedido-state__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.pedido-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 10px 18px;
+  border: 1px solid var(--line-strong, #cfc9c0);
+  border-radius: var(--radius-pill, 999px);
+  background: var(--paper, #fff);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 0.84rem;
+  font-weight: 700;
+  line-height: 1.1;
+  text-decoration: none;
+  cursor: pointer;
+  transition: transform 0.2s ease, background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.pedido-btn svg {
+  width: 17px;
+  height: 17px;
+}
+
+.pedido-btn:hover {
+  transform: translateY(-2px);
+  border-color: var(--ink);
+}
+
+.pedido-btn--primary {
+  border-color: var(--accent, #ff6a00);
+  background: var(--accent, #ff6a00);
+  color: var(--ink);
+}
+
+.pedido-btn--primary:hover {
+  background: #ff7a1f;
+  border-color: #ff7a1f;
+}
+
+.pedido-btn:focus-visible,
+.pedido-back:focus-visible {
+  outline: 3px solid var(--accent, #ff6a00);
+  outline-offset: 2px;
+}
+
+.pedido-btn--block {
+  width: 100%;
+}
+
+.pedido-content {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.pedido-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 18px;
+  padding: clamp(20px, 3vw, 30px);
+  border-radius: 24px;
+  background: var(--ink, #090909);
+  color: #ffffff;
+}
+
+.pedido-head > div:first-child {
+  max-width: 560px;
+}
+
+.pedido-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  margin: 0;
+  color: var(--accent, #ff6a00);
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.pedido-eyebrow span {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent, #ff6a00);
+}
+
+.pedido-head h1 {
+  margin: 12px 0 0;
+  font-family: var(--font-display);
+  font-size: clamp(1.9rem, 4.4vw, 3.1rem);
+  font-weight: 900;
+  line-height: 0.98;
+  letter-spacing: -0.04em;
+}
+
+.pedido-sub {
+  margin: 12px 0 0;
+  color: var(--muted-dark, #b8b8b8);
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
+.pedido-meta {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px 20px;
+  min-width: min(340px, 100%);
+  margin: 0;
+}
+
+.pedido-meta dt {
+  color: var(--muted-dark, #b8b8b8);
+  font-size: 0.6rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.pedido-meta dd {
+  margin: 4px 0 0;
+  overflow: hidden;
+  color: #ffffff;
+  font-size: 0.86rem;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pedido-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.pedido-card {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 16px;
+  border: 1px solid var(--line, #e5e0da);
+  border-radius: 24px;
+  background: var(--paper, #fff);
+  box-shadow: 0 24px 50px -44px rgba(9, 9, 9, 0.4);
+}
+
+.pedido-card__head {
+  padding: 4px 4px 0;
+}
+
+.pedido-card__badge {
+  display: inline-flex;
+  padding: 5px 10px;
+  border-radius: var(--radius-pill, 999px);
+  background: var(--accent-soft, #fff3ea);
+  color: var(--accent-text, #c75100);
+  font-size: 0.62rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.pedido-card__head h2 {
+  margin: 8px 0 0;
+  font-family: var(--font-display);
+  font-size: 1.3rem;
+  font-weight: 900;
+  line-height: 1.1;
+  letter-spacing: -0.025em;
+}
+
+.pedido-card__head p {
+  margin: 6px 0 0;
+  color: var(--muted, #626262);
+  font-size: 0.8rem;
+  line-height: 1.45;
+}
+
+.pedido-card__media {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  aspect-ratio: 4 / 5;
+  border-radius: 18px;
+  background: #ece9e0;
+}
+
+.pedido-card__media--photo {
+  background: #f4f2ee;
+}
+
+.pedido-card__media img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.pedido-card__media--photo img {
+  object-fit: contain;
+  padding: 8px;
+}
+
+.pedido-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 0;
+  padding: 0 4px;
+  color: var(--muted, #626262);
+  font-size: 0.78rem;
+  line-height: 1.5;
+}
+
+.pedido-note svg {
+  flex: none;
+  width: 15px;
+  height: 15px;
+  margin-top: 2px;
+}
+
+@media (max-width: 699px) {
+  .pedido-shell {
+    width: calc(100% - 24px);
+    padding-top: 14px;
+  }
+
+  .pedido-top {
+    margin-bottom: 16px;
+  }
+
+  .pedido-brand img {
+    height: 32px;
+  }
+
+  .pedido-head {
+    border-radius: 20px;
+  }
+
+  .pedido-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .pedido-card {
+    border-radius: 20px;
+  }
+
+  .pedido-meta {
+    min-width: 100%;
+  }
+
+  .pedido-state {
+    padding: 40px 18px;
+  }
+
+  .pedido-skeleton {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pedido-spinner,
+  .pedido-skeleton span {
+    animation: none;
+  }
+  .pedido-btn {
+    transition: none;
+  }
+  .pedido-btn:hover {
+    transform: none;
+  }
+}
